@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Mesa de teste · Não Pode!</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<style>
+@font-face { font-family: "Lilita One"; src: url(fonts/lilita-one.woff2) format("woff2"); }
+@font-face { font-family: Nunito; src: url(fonts/nunito.woff2) format("woff2"); font-weight: 200 1000; }
+* { box-sizing: border-box; min-width: 0; }
+html, body { height: 100%; }
+body { margin: 0; display: grid; grid-template-rows: auto 1fr; background: #3a2a63; color: #fff; font: 700 16px/1.4 Nunito, system-ui, sans-serif; }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 12px 20px; }
+h1 { margin: 0; font: 400 26px/1 "Lilita One", Impact, sans-serif; }
+header p { flex: 1 1 320px; margin: 0; }
+button, a.b { min-height: 44px; padding: 8px 16px; border: 3px solid #20123a; border-radius: 12px; background: #fff; color: #20123a; font: 400 17px/1.1 "Lilita One", Impact, sans-serif; text-decoration: none; cursor: pointer; display: inline-grid; place-items: center; }
+#mesa { display: flex; gap: 22px; padding: 6px 20px 18px; overflow-x: auto; scroll-snap-type: x proximity; }
+figure { flex: none; display: grid; grid-template-rows: auto 1fr; gap: 8px; margin: 0 auto; scroll-snap-align: center; }
+figcaption { text-align: center; }
+figcaption b { padding: 2px 12px; border-radius: 99px; background: #fff; color: #20123a; }
+.t0 b { background: #ffc21a; } .t1 b { background: #22c7b6; }
+.cel { position: relative; padding: 10px; border-radius: 40px; background: #150b29; overflow: hidden; }
+iframe { display: block; width: 390px; height: 800px; border: 0; border-radius: 30px; background: #ef2b41; transform-origin: 0 0; }
+</style>
+</head>
+<body>
+<header><h1>Mesa de teste</h1><p>Cada celular é um jogador de verdade, na mesma sala. Comece pelo primeiro, que é o dono.</p>
+<button id="mais" type="button">+ celular</button><button id="menos" type="button">− celular</button><button id="zera" type="button">Recomeçar</button><a class="b" href="index.html">Voltar pro jogo</a></header>
+<div id="mesa"></div>
+<script>
+{
+const NOMES = ['Ana', 'Beto', 'Caio', 'Duda', 'Elis', 'Fabio', 'Gabi', 'Hugo'];
+const PAPEL = { fala: 'dá as dicas', adivinha: 'adivinha', fiscal: 'fiscaliza', plateia: 'assiste', lobby: 'escolhendo time', ready: 'esperando a vez', count: 'preparar...', sum: 'vendo o resumo', over: 'fim de jogo' };
+const mesa = document.getElementById('mesa');
+let sala, n = 0;
+const quadros = () => [...document.querySelectorAll('iframe')];
+
+/* carteiro: o que um celular manda, todos os outros recebem */
+addEventListener('message', e => {
+  const de = quadros().find(f => f.contentWindow === e.source); if (!de) return;
+  if (e.data?.np === 1) for (const f of quadros()) { if (f !== de) f.contentWindow.postMessage(e.data, '*'); }
+  if (e.data?.np === 2) {
+    const c = de.closest('figure').querySelector('figcaption'), b = document.createElement('b');
+    b.textContent = NOMES[de.dataset.i]; c.className = 't' + e.data.time; c.replaceChildren(b, ' ' + (PAPEL[e.data.papel] || ''));
+  }
+});
+function mede() {
+  const alt = mesa.clientHeight - 24 - 36 - 20, k = Math.min(1, Math.max(.5, alt / 800));
+  for (const c of document.querySelectorAll('.cel')) { c.style.width = 390 * k + 20 + 'px'; c.style.height = 800 * k + 20 + 'px'; c.firstChild.style.transform = `scale(${k})`; }
+}
+function poe() {
+  if (n >= NOMES.length) return;
+  const i = n++, f = document.createElement('figure'), fr = document.createElement('iframe');
+  const q = new URLSearchParams({ mesa: sala, nome: NOMES[i], i }); if (!i) q.set('dono', 1); else q.set('mudo', 1);
+  fr.src = 'index.html?' + q; fr.dataset.i = i; fr.title = 'Celular de ' + NOMES[i]; fr.allow = 'autoplay; microphone; clipboard-write';
+  f.innerHTML = '<figcaption><b>' + NOMES[i] + '</b></figcaption><div class="cel"></div>'; f.lastChild.append(fr); mesa.append(f); mede();
+}
+function tira() { if (n > 1) { n--; mesa.lastChild.remove(); } }
+function zera() { n = 0; mesa.replaceChildren(); sala = Array.from({ length: 5 }, () => 'ABCDEFGHJKLMNPRSTUVXZ'[Math.random() * 21 | 0]).join(''); for (let i = 0; i < 4; i++) poe(); }
+document.getElementById('mais').onclick = poe; document.getElementById('menos').onclick = tira; document.getElementById('zera').onclick = zera;
+addEventListener('resize', mede); zera();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,177 @@
+/* node testes/motor.test.js — regras do jogo e robôs, com relógio de mentira */
+for (const f of ['cartas', 'texto', 'motor', 'robos']) require('../js/' + f + '.js');
+const { test } = require('node:test'), ok = require('node:assert');
+const { Motor, Robos, texto } = NP;
+
+function sala(cfg = {}) {
+  let t = 1e6;
+  const m = Motor.novo('TESTE', 'a', () => t);
+  for (const id of ['a', 'b', 'c', 'd']) m.act(id, { a: 'join', name: id, av: [0, 0, 0, 0, 0] });
+  Object.assign(m.S.cfg, cfg);
+  return Object.assign(m, { anda(ms) { t += ms; return m.tick(); } });
+}
+function jogando(cfg) {
+  const m = sala(cfg);
+  m.act('a', { a: 'start' });
+  m.act(m.S.turn.giver, { a: 'begin' });
+  m.anda(3300);
+  const T = m.S.turn;
+  const fiscal = m.time(1 - T.team)[0].id, adivinha = m.time(T.team).find(p => p.id !== T.giver).id;
+  return { m, T, fala: T.giver, fiscal, adivinha };
+}
+
+test('só fala e fiscal enxergam a carta', () => {
+  const { m, fala, fiscal, adivinha } = jogando();
+  ok.ok(m.visao(fala).turn.card.no.length === 5);
+  ok.deepEqual(m.visao(fiscal).turn.card, m.visao(fala).turn.card);
+  const v = m.visao(adivinha);
+  ok.equal(v.turn.card, null);
+  ok.ok(!JSON.stringify(v).includes(JSON.stringify(m.carta(m.S.turn.card).w)));
+  ok.ok(!('dicas' in m.visao(fala).turn.card));
+});
+
+test('acerto pontua, pulo gasta, carta velha é ignorada', () => {
+  const { m, T, fala, adivinha } = jogando({ skips: 1 });
+  const c = T.card;
+  ok.equal(m.act(adivinha, { a: 'ok', c }), false);
+  ok.ok(m.act(fala, { a: 'ok', c }));
+  ok.equal(m.S.score[T.team], 1);
+  ok.equal(m.act(fala, { a: 'ok', c }), false, 'toque duplo não pontua duas vezes');
+  ok.ok(m.act(fala, { a: 'skip', c: T.card }));
+  ok.equal(m.act(fala, { a: 'skip', c: T.card }), false);
+});
+
+test('NÃO PODE congela o tempo, encerra o turno e dá ponto pro fiscal', () => {
+  const { m, T, fala, fiscal, adivinha } = jogando();
+  m.anda(10000);
+  ok.equal(m.act(adivinha, { a: 'buzz' }), false);
+  ok.equal(m.act(fala, { a: 'buzz' }), false);
+  ok.ok(m.act(fiscal, { a: 'buzz' }));
+  const antes = m.resta();
+  m.anda(5000);
+  ok.equal(m.resta(), antes);
+  const palavra = m.carta(T.card).no[2];
+  ok.ok(m.act(fiscal, { a: 'pick', i: 2 }));
+  ok.equal(m.S.phase, 'sum');
+  ok.equal(T.foul.said, palavra);
+  ok.equal(m.S.score[1 - T.team], 1);
+  ok.equal(m.S.score[T.team], 0);
+});
+
+test('alarme falso devolve o tempo; esquecer aberto também', () => {
+  const { m, fiscal } = jogando();
+  m.act(fiscal, { a: 'buzz' }); const r = m.resta();
+  m.act(fiscal, { a: 'unbuzz' });
+  ok.equal(m.S.phase, 'play'); ok.equal(m.resta(), r);
+  m.act(fiscal, { a: 'buzz' }); m.anda(15001);
+  ok.equal(m.S.phase, 'play');
+});
+
+test('flagra na carta anterior tira o ponto dado', () => {
+  const { m, T, fala, fiscal } = jogando();
+  m.act(fala, { a: 'ok', c: T.card });
+  m.act(fiscal, { a: 'buzz' });
+  ok.ok(m.act(fiscal, { a: 'pick', i: 0, prev: true }));
+  ok.equal(m.S.score[T.team], 0);
+  ok.equal(m.S.score[1 - T.team], 1);
+  ok.equal(T.log.length, 1); ok.equal(T.log[0].r, 'foul');
+});
+
+test('opção "só perde a carta" continua o turno', () => {
+  const { m, T, fiscal } = jogando({ foul: 'card' });
+  const c = T.card;
+  m.act(fiscal, { a: 'buzz' }); m.act(fiscal, { a: 'pick', i: 5 });
+  ok.equal(m.S.phase, 'play'); ok.notEqual(T.card, c); ok.ok(T.endsAt);
+});
+
+test('tempo acaba, times alternam, todo mundo fala, desempate e fim', () => {
+  const m = sala({ turns: 2 });
+  m.act('b', { a: 'start' }); ok.equal(m.S.phase, 'lobby', 'só o dono começa');
+  m.act('a', { a: 'start' });
+  const falaram = [], times = [];
+  for (let i = 0; i < 4; i++) {
+    const T = m.S.turn; falaram.push(T.giver); times.push(T.team);
+    m.act(T.giver, { a: 'begin' }); m.anda(3300); m.anda(60001);
+    ok.equal(m.S.phase, 'sum'); ok.equal(T.why, 'time');
+    m.act('a', { a: 'next', n: m.S.turnNo });
+  }
+  ok.equal(new Set(falaram).size, 4);
+  ok.ok(times[0] !== times[1] && times[0] === times[2]);
+  ok.equal(m.S.phase, 'ready', 'empate continua');
+  for (let i = 0; i < 2; i++) {
+    const T = m.S.turn; m.act(T.giver, { a: 'begin' }); m.anda(3300);
+    if (!i) m.act(T.giver, { a: 'ok', c: T.card });
+    m.anda(60001); m.act('a', { a: 'next', n: m.S.turnNo });
+  }
+  ok.equal(m.S.phase, 'over');
+  ok.ok(m.act('b', { a: 'again' })); ok.equal(m.S.phase, 'lobby');
+});
+
+test('modo digitado: palpite certo pontua e registra quem acertou', () => {
+  const { m, T, fala, adivinha } = jogando({ chat: true });
+  const w = m.carta(T.card).w;
+  m.act(adivinha, { a: 'guess', t: 'xurumelas' }); ok.equal(m.S.score[T.team], 0);
+  m.act(adivinha, { a: 'guess', t: 'é ' + w.toLowerCase() + '?' });
+  ok.equal(m.S.score[T.team], 1); ok.equal(m.p(adivinha).st.hit, 1); ok.equal(m.p(fala).st.ok, 1);
+});
+
+test('flagra que ninguém viu aparece no resumo', () => {
+  const { m, T, fala } = jogando({ chat: true });
+  const c = m.carta(T.card);
+  m.act(fala, { a: 'clue', t: 'tipo ' + c.no[1] });
+  m.act(fala, { a: 'ok', c: T.card }); m.anda(60001);
+  ok.deepEqual(m.visao('a').turn.missed, [{ w: c.w, said: c.no[1] }]);
+});
+
+test('quem sai no meio não trava a partida', () => {
+  const { m, fala } = jogando();
+  m.act(fala, { a: 'leave' });
+  ok.equal(m.S.phase, 'sum');
+  m.act(m.S.players[0].id, { a: 'next', n: m.S.turnNo });
+  ok.equal(m.S.phase, 'ready');
+});
+
+test('entrada maluca não derruba o motor', () => {
+  const { m } = jogando();
+  for (const a of [null, 1, {}, { a: 'constructor' }, { a: 'cfg', k: '__proto__', v: 1 }, { a: 'pick', i: 99 }, { a: 'team', t: 7 }, { a: 'clue', t: { x: 1 } }, { a: 'addCard', w: '<b>', no: 'x' }])
+    for (const p of ['a', 'b', 'c', 'zz']) m.act(p, a);
+  ok.ok(JSON.stringify(m.visao('a')));
+});
+
+test('texto: flagra e acerto', () => {
+  const praia = { w: 'Praia', no: ['areia', 'mar', 'sol', 'biquíni', 'onda'] };
+  ok.equal(texto.flagra('pega umas ONDAS lá', praia), 4);
+  ok.equal(texto.flagra('de biquini', praia), 3);
+  ok.equal(texto.flagra('marcar um encontro', praia), -1);
+  ok.equal(texto.flagra('as praias do sul', praia), 5);
+  ok.ok(texto.acertou('mico leao dourado', 'Mico-leão-dourado'));
+  ok.ok(texto.acertou('brigadero', 'Brigadeiro'));
+  ok.ok(!texto.acertou('gato', 'Pato'));
+  ok.ok(!texto.acertou('bolo', 'Bolo de cenoura'));
+});
+
+test('robôs jogam uma partida inteira sozinhos e os fiscais pegam os escorregões', () => {
+  let t = 1e6; const m = Motor.novo('ROBOS', 'a', () => t), r = new Robos(m);
+  m.act('a', { a: 'join', name: 'a' }); m.act('a', { a: 'fill' }); m.act('a', { a: 'bot', t: 0 }); m.act('a', { a: 'bot', t: 0 });
+  m.act('a', { a: 'team', t: null });
+  m.act('a', { a: 'start' });
+  let acertos = 0, faltas = 0, voltas = 0;
+  while (m.S.phase !== 'over' && voltas++ < 40000) {
+    t += 200; m.tick(); r.tick();
+    if (m.S.phase === 'sum') {
+      acertos += m.S.turn.log.filter(l => l.r === 'ok').length; faltas += m.S.turn.log.filter(l => l.r === 'foul').length;
+      ok.deepEqual(m.S.turn.missed, []);
+      m.act('a', { a: 'next', n: m.S.turnNo });
+    }
+  }
+  console.log(`   placar ${m.S.score} · ${acertos} acertos · ${faltas} flagras · ${m.S.turnNo} turnos`);
+  ok.equal(m.S.phase, 'over'); ok.ok(acertos > 4);
+});
+
+test('robô adivinha a partir de dicas de gente', () => {
+  const alvo = NP.CARTAS.find(c => c.w === 'Girafa');
+  const cats = Object.keys(NP.BARALHOS);
+  const p = NP._palpite(alvo, ['bicho comprido da savana', 'come lá no topo das árvores'], new Set(), cats);
+  console.log('   palpite pra girafa:', p);
+  ok.equal(NP._palpite(alvo, ['é'], new Set(), cats), null);
+});

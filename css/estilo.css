@@ -80,7 +80,7 @@ label { display: grid; gap: 4px; }
 .codigo div { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
 .codigo input { text-transform: uppercase; letter-spacing: 3px; }
 .sozinho { display: grid; gap: 8px; padding-top: 12px; border-top: 3px dashed #d9d2e4; }
-.sozinho div { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sozinho div { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
 .sozinho .b { font-size: 17px; padding-inline: 8px; }
 .entrada > .link { justify-self: center; }
 @media (min-width: 700px) and (min-height: 700px) { .mascote { width: min(100%, 580px, 52vh); } }

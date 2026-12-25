@@ -5,7 +5,7 @@ const $ = s => document.querySelector(s);
 const par = new URLSearchParams(location.search);
 const LETRAS = 'ABCDEFGHJKLMNPRSTUVXZ';
 const guarda = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
-const le = (k, st = localStorage) => { try { return JSON.parse(st.getItem(k)); } catch { return null; } };
+const le = (k, sessao) => { try { return JSON.parse((sessao ? sessionStorage : localStorage).getItem(k)); } catch { return null; } };
 const novoId = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), x => (x % 36).toString(36)).join('');
 const limpaCod = s => String(s || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 5);
 
@@ -16,6 +16,7 @@ const ui = {
   temMic: !!(globalThis.SpeechRecognition || globalThis.webkitSpeechRecognition), som: som.pref,
   semRede: !!$('meta[name="np-sem-rede"]')
 };
+if (ui.semRede) ui.temMic = false;
 ui.eu.id = null;
 let v = null, evVisto = -1, falado = 0, fimEm = 0, correndo = false, segAnt = -1;
 
@@ -100,12 +101,12 @@ function avisa(t, ms = 3200) { ui.aviso = t; pinta(); clearTimeout(tAviso); tAvi
 const link = () => location.href.split(/[?#]/)[0] + '#' + ui.codigo;
 function minhaAba(cod) {
   if (ui.mesa) return 'aba' + par.get('i');
-  const k = 'np:aba:' + cod, a = le(k, sessionStorage) || novoId();
+  const k = 'np:aba:' + cod, a = le(k, true) || novoId();
   try { sessionStorage.setItem(k, JSON.stringify(a)); } catch {}
   return a;
 }
 function minhaId(cod) {
-  let id = le('np:pid:' + cod, sessionStorage);
+  let id = le('np:pid:' + cod, true);
   if (!id) { const u = le('np:ultima'); id = u && u.cod === cod && Date.now() - u.em < 4 * 3600e3 ? u.id : novoId(); }
   return usaId(cod, id);
 }
@@ -153,7 +154,7 @@ const cria = () => comRede(async () => {
 const entra = cod => comRede(async () => {
   firmaNome();
   ui.codigo = cod; ui.solo = false; ui.eu.id = minhaId(cod);
-  const g = !ui.mesa && le('np:host:' + cod, sessionStorage);
+  const g = !ui.mesa && le('np:host:' + cod, true);
   const s = new Sala({ codigo: cod, eu: ui.eu, aba: minhaAba(cod), rede: await rede(cod) });
   pronta(s); marca();
   g && Date.now() - g.em < 15 * 60e3 && g.S.auth === ui.eu.id ? s.retoma(g) : s.entra();
@@ -308,7 +309,7 @@ if (par.has('mesa')) {
   ui.eu.name = par.get('nome') || 'Teste'; ui.eu.av = [+par.get('i') % 6, (+par.get('i') + 2) % 6, +par.get('i') % 6, (+par.get('i') * 3 + 1) % 10, (+par.get('i') + 1) % 7];
   if (par.has('mudo')) som.emudece();
   par.has('dono') ? cria() : entra(ui.mesa);
-} else if (ui.convite && le('np:pid:' + ui.convite, sessionStorage) && ui.eu.name) entra(ui.convite);
+} else if (ui.convite && le('np:pid:' + ui.convite, true) && ui.eu.name) entra(ui.convite);
 desenha();
 document.fonts?.ready.then(() => document.body.classList.add('pronto-fonte'));
 NP.depura = { ui, get v() { return v; } };

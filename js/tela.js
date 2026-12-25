@@ -79,7 +79,7 @@ function capa(ui) {
     ${convite ? h`${btn('entrar', 'Entrar na sala ' + convite, { cls: 'gigante vermelho', off: ui.indo })}<button type="button" class="link" data-a="semconvite">Quero outra coisa</button>`
     : h`${ui.semRede ? h`<p class="nota">Esta versão de demonstração joga só com robôs. As salas online funcionam no site do jogo.</p>` : btn('criar', 'Criar sala', { cls: 'gigante vermelho', off: ui.indo })}
     ${ui.semRede ? '' : h`<form class="codigo" data-f="codigo"><label for="cod">Tem um código?</label><div><input id="cod" name="c" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDE"><button class="b" ${ui.indo ? cru('disabled') : ''}>Entrar</button></div></form>`}
-    <div class="sozinho"><p>Tá sem ninguém por perto?</p><div>${btn('solo', 'Treinar com robôs', { cls: ui.semRede ? 'vermelho' : 'amarelo', ico: 'robo' })}<a class="b" href="mesa.html">${ic('celular')}<span>Mesa de teste</span></a></div></div>`}
+    <div class="sozinho"><p>Tá sem ninguém por perto?</p><div>${btn('solo', 'Treinar com robôs', { cls: ui.semRede ? 'vermelho' : 'amarelo', ico: 'robo' })}${ui.semRede ? '' : h`<a class="b" href="mesa.html">${ic('celular')}<span>Mesa de teste</span></a>`}</div></div>`}
     <button type="button" class="link" data-a="modal" data-m="ajuda">Como se joga</button>
   </section></main>`;
 }

@@ -35,6 +35,8 @@ python3 -m http.server 8000
 
 e abra `http://localhost:8000`. As salas online precisam de `https` ou `localhost`, por causa da criptografia do navegador.
 
+No Visual Studio 2026, abra `NaoPode.slnx` e tecle F5 (precisa do .NET 11; ele só serve a pasta, o jogo não usa .NET). Sobe em `http://localhost:5081`; o perfil "Mesa de teste" abre direto a `mesa.html`.
+
 ```
 node testes/cartas.test.js        # confere o baralho (nenhuma dica de robô fala proibida)
 node --test testes/motor.test.js  # regras do jogo e robôs

@@ -170,7 +170,7 @@ class Motor {
     const ve = papel === 'fala' || papel === 'fiscal';
     v.turn = {
       team: T.team, giver: T.giver, left: this.resta(), run: !!T.endsAt, skips: T.skips, log: T.log, feed: T.feed,
-      why: T.why, foul: T.foul, buzz: T.buzz && { by: T.buzz.by, left: Math.max(0, T.buzz.until - this.agora()) },
+      why: T.why, foul: T.foul, buzz: T.buzz && { by: T.buzz.by, prev: T.buzz.prev, left: Math.max(0, T.buzz.until - this.agora()) },
       count: S.phase === 'count' ? Math.max(0, T.goAt - this.agora()) : 0,
       missed: S.phase === 'sum' ? T.missed : [], since: T.since,
       cid: ve ? T.card : null,
@@ -295,7 +295,8 @@ const ACOES = {
     if (S.phase !== 'play' || this.papel(pid) !== 'fiscal') return false;
     this.para();
     S.phase = 'freeze';
-    T.buzz = { by: pid, until: this.agora() + 15000 };
+    /* a carta acabou de trocar: a proibida deve ter sido na anterior, então a tela já mostra ela aberta */
+    T.buzz = { by: pid, until: this.agora() + 15000, prev: !!T.prev && this.agora() - T.prev.at < 6000 };
     this.ev('buzz', { p: pid });
   },
   unbuzz(pid, a, S, T) {

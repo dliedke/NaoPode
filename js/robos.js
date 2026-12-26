@@ -9,6 +9,9 @@ const entre = (a, b) => a + Math.random() * (b - a);
 const ESCORREGA = ['é aquilo de {x}, sabe?', 'tem a ver com {x}!', 'pensa em {x}... ops', 'lembra {x}, vai!', 'quase um {x}, entende?'];
 const DUVIDA = ['hmm... fala mais!', 'não faço ideia', 'dá outra dica!', 'tá difícil essa', 'é de comer?', 'é um bicho?', 'eu sabia essa...', 'repete, por favor?', 'tá na ponta da língua'];
 
+/* saiu uma proibida e tem gente fiscalizando: os robôs ficam quietos esse tempo, pra dar pra ler e apertar o botão */
+const CHANCE_FLAGRA = 6000;
+
 let indice = null;
 const raiz = p => p.length > 5 ? p.slice(0, 5) : p;
 function montaIndice() {
@@ -97,7 +100,8 @@ class Robos {
   dica(S, T, g, alvo, t) {
     const m = this.m, n = this.dadas.length;
     let txt;
-    if (!this.escorregou && n >= 1 && Math.random() < 0.2) {
+    /* no fim do turno não escorrega: o tempo acabaria antes de alguém conseguir flagrar */
+    if (!this.escorregou && n >= 1 && m.resta() > CHANCE_FLAGRA + 1000 && Math.random() < 0.2) {
       this.escorregou = true;
       txt = sorteia(ESCORREGA).replace('{x}', sorteia(alvo.no).toLowerCase());
     } else txt = this.roteiro.shift();
@@ -107,6 +111,13 @@ class Robos {
     }
     this.proxDica = t + entre(4200, 5600) + txt.length * 25;
     m.act(g.id, { a: 'clue', t: txt });
+    this.proxDica = Math.max(this.proxDica, t + this.espera(S, T));
+  }
+
+  /* quanto falta pra acabar a chance de a gente do outro time flagrar a proibida que saiu nesta carta */
+  espera(S, T) {
+    if (T.slip?.card !== T.card || !this.m.time(1 - T.team).some(p => !p.bot)) return 0;
+    return Math.max(0, T.slip.at + CHANCE_FLAGRA - this.m.agora());
   }
 
   reage(S, T, g, alvo) {
@@ -118,6 +129,8 @@ class Robos {
       this.fila.push(f);
       return;
     }
+    const espera = this.espera(S, T);
+    if (espera) this.fila = this.fila.filter(f => f.fica); /* esquece até o palpite que já vinha da dica anterior */
     const colegas = m.time(T.team).filter(p => p.id !== T.giver);
     const bots = colegas.filter(p => p.bot), gente = colegas.length > bots.length;
     if (!bots.length) return;
@@ -129,7 +142,7 @@ class Robos {
       txt = r < chance ? alvo.w : r < chance + 0.45 ? this.errado(S, alvo) : null;
       if (!txt) return;
     } else txt = palpite(alvo, this.dadas, this.tentados, S.cfg.cats) || (++this.vazias % 2 ? sorteia(DUVIDA) : this.errado(S, alvo));
-    this.depois(entre(900, 2100), () => {
+    this.depois(espera + entre(900, 2100), () => {
       if (S.phase !== 'play' || T.card !== carta) return;
       const c = NP.CARTAS.find(x => x.w === txt); if (c) this.tentados.add(c.id);
       m.act(quem.id, { a: 'guess', t: txt.endsWith('?') || txt.endsWith('!') || txt.includes('...') ? txt : txt + sorteia(['?', '!', '']) });

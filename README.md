@@ -12,7 +12,7 @@ Quem quiser só assistir pode ir pra plateia. Funciona bem numa TV, porque a pla
 
 ## Testar sozinho
 
-- **Treinar com robôs**: você e um robô contra dois. Eles dão dicas, chutam palpites, escorregam em palavra proibida e flagram você se escorregar.
+- **Treinar com robôs**: você e um robô contra dois. Eles dão dicas, chutam palpites, escorregam em palavra proibida e flagram você se escorregar. Quando um deles escorrega, os robôs ficam 6 segundos quietos pra dar tempo de você apertar o botão.
 - **Mesa de teste** (`mesa.html`): quatro celulares na mesma tela, cada um um jogador de verdade na mesma sala.
 
 ## Regras

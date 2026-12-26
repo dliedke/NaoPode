@@ -160,7 +160,7 @@ function escolha(v) {
   const op = (c, prev) => [...c.no.map((n, i) => [n, i]), [c.w, 5]].map(([n, i], k) => h`<button type="button" class="${'opcao' + (i === 5 ? ' propria' : '') + (!prev && v.turn.heard?.i === i ? ' ouviu' : '')}" data-a="foi" data-i="${i}" ${prev ? cru('data-prev="1"') : ''}>${prev ? '' : h`<kbd>${k + 1}</kbd>`}${n}</button>`);
   return h`<div class="fundo" data-k="escolha"><div class="folha picker" role="dialog" aria-modal="true" aria-label="Que palavra proibida foi dita?"><h2>Que palavra foi dita?</h2><p>O tempo está parado. Isso ${v.cfg.foul === 'turn' ? 'encerra o turno deles' : 'tira a carta deles'} e dá 1 ponto pra vocês.</p>
     <div class="opcoes">${op(c)}</div>
-    ${a ? h`<details><summary>Foi na carta anterior (${a.w})</summary><div class="opcoes">${op(a, true)}</div></details>` : ''}
+    ${a ? h`<details ${v.turn.buzz.prev ? cru('open') : ''}><summary>Foi na carta anterior (${a.w})</summary><div class="opcoes">${op(a, true)}</div></details>` : ''}
     ${btn('alarme', 'Alarme falso, segue o jogo', { cls: 'larga' })}</div></div>`;
 }
 

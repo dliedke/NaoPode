@@ -168,6 +168,39 @@ test('robôs jogam uma partida inteira sozinhos e os fiscais pegam os escorregõ
   ok.equal(m.S.phase, 'over'); ok.ok(acertos > 4);
 });
 
+test('robô escorregou: gente tem 6 segundos pra flagrar antes de qualquer robô agir', () => {
+  let t = 1e6, escorregoes = 0, acertos = 0;
+  for (let jogo = 0; jogo < 40; jogo++) {
+    const m = Motor.novo('CALMA', 'a', () => t), r = new Robos(m);
+    for (const id of ['a', 'b']) { m.act(id, { a: 'join', name: id }); m.act(id, { a: 'team', t: 0 }); }
+    m.act('a', { a: 'bot', t: 1 }); m.act('a', { a: 'bot', t: 1 });
+    m.act('a', { a: 'start' });
+    let slip = null, fn = 0;
+    while (m.S.phase !== 'over' && m.S.turnNo < 6) {
+      t += 200; m.tick(); r.tick();
+      const T = m.S.turn;
+      if (m.S.phase === 'ready' && T.team === 0) m.act(T.giver, { a: 'begin' });
+      if (slip && t - slip.at < 6000) {
+        ok.equal(m.S.phase, 'play'); ok.equal(T.card, slip.card); ok.equal(T.fn, fn, 'nenhum robô fala nada');
+      } else slip = null;
+      if (T.team === 1 && T.slip && T.slip.at === t) { slip = T.slip; fn = T.fn; escorregoes++; }
+      if (m.S.phase === 'sum') { acertos += T.team === 1 ? T.log.filter(l => l.r === 'ok').length : 0; slip = null; m.act('a', { a: 'next', n: m.S.turnNo }); }
+    }
+  }
+  console.log(`   ${escorregoes} escorregões, ${acertos} acertos dos robôs`);
+  ok.ok(escorregoes > 20 && acertos > 20);
+});
+
+test('apertou logo depois da troca: a carta anterior já vem aberta', () => {
+  const { m, T, fala, fiscal } = jogando();
+  m.act(fiscal, { a: 'buzz' }); ok.equal(m.visao(fiscal).turn.buzz.prev, false);
+  m.act(fiscal, { a: 'unbuzz' });
+  m.act(fala, { a: 'ok', c: T.card }); m.anda(3000);
+  m.act(fiscal, { a: 'buzz' }); ok.equal(m.visao(fiscal).turn.buzz.prev, true);
+  m.act(fiscal, { a: 'unbuzz' }); m.anda(6000);
+  m.act(fiscal, { a: 'buzz' }); ok.equal(m.visao(fiscal).turn.buzz.prev, false);
+});
+
 test('robô adivinha a partir de dicas de gente', () => {
   const alvo = NP.CARTAS.find(c => c.w === 'Girafa');
   const cats = Object.keys(NP.BARALHOS);

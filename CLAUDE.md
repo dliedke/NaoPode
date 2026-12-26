@@ -1,0 +1,26 @@
+# Não Pode!
+
+Jogo de palavras proibidas em dois times, em português do Brasil. HTML, CSS e JavaScript puros: sem framework, sem npm e sem etapa de build. As regras pra quem joga e o papel de cada arquivo estão no `README.md`.
+
+## Fluxo de trabalho
+
+- Trabalhe sempre direto no `main`, sem feature branch nem pull request.
+- **Ao terminar uma mudança, sempre faça commit, push e publique**, sem perguntar antes. Só com os testes passando; depois confira se a versão nova entrou no ar.
+- **Push no `main` publica o jogo**: o GitHub Pages serve a raiz do `main` em https://dliedke.github.io/NaoPode/.
+- Textos, comentários, nomes no código e mensagens de commit são em português.
+
+## Comandos
+
+- Testes: `node testes/cartas.test.js` e `node --test testes/motor.test.js`
+- Rodar: abra `NaoPode.slnx` no Visual Studio 2026 e tecle F5, ou `dotnet run`. Sobe em http://localhost:5081. `mesa.html` mostra quatro jogadores na mesma tela.
+
+`NaoPode.csproj`, `Program.cs` e `Properties/` são só um servidor de arquivos para desenvolver (.NET 11). Nada do jogo depende deles.
+
+## Cuidados
+
+- Scripts clássicos, não módulos: cada arquivo pendura o que exporta em `globalThis.NP`, e a ordem das tags `<script>` no `index.html` é a ordem de dependência.
+- `cartas`, `texto`, `motor` e `robos` não tocam no DOM, porque os testes os carregam no Node.
+- `Motor.visao()` decide o que cada jogador recebe. Quem adivinha nunca pode receber a carta.
+- **Robôs jogam limpo**: quando sai uma proibida e há gente fiscalizando, eles ficam quietos por `CHANCE_FLAGRA` (`js/robos.js`), sem chutar, pular nem dar outra dica, para dar tempo de apertar o botão.
+- As telas montam HTML com texto que vem de outros aparelhos: use sempre `h`, e `cru()` só com conteúdo do próprio código.
+- `vendor/` é de terceiros: não edite.

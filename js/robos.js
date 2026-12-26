@@ -2,7 +2,7 @@
    Pra adivinhar de verdade, eles procuram em qual carta do baralho as palavras digitadas mais aparecem. */
 (() => {
 const NP = globalThis.NP = globalThis.NP || {};
-const { fortes, contem, norm } = NP.texto;
+const { fortes, contem, norm, flagra } = NP.texto;
 const sorteia = a => a[Math.floor(Math.random() * a.length)];
 const entre = (a, b) => a + Math.random() * (b - a);
 
@@ -93,7 +93,8 @@ class Robos {
       `começa com a letra ${letras[0].toUpperCase()}`,
       c.w.includes(' ') ? `são ${c.w.split(' ').length} palavras` : `tem ${letras.length} letras`,
       `termina com ${letras.slice(-2).toUpperCase()}`
-    ];
+    ].filter(d => flagra(d, c) < 0); /* tem carta que proíbe "letra" ou "começar" */
+    if (!c.dicas.length && !extra.length) extra.push('hmm... essa é difícil!');
     return [...c.dicas].sort(() => Math.random() - 0.5).concat(extra);
   }
 

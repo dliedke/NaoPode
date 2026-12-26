@@ -150,22 +150,34 @@ test('texto: flagra e acerto', () => {
   ok.ok(!texto.acertou('bolo', 'Bolo de cenoura'));
 });
 
-test('robôs jogam uma partida inteira sozinhos e os fiscais pegam os escorregões', () => {
-  let t = 1e6; const m = Motor.novo('ROBOS', 'a', () => t), r = new Robos(m);
-  m.act('a', { a: 'join', name: 'a' }); m.act('a', { a: 'fill' }); m.act('a', { a: 'bot', t: 0 }); m.act('a', { a: 'bot', t: 0 });
-  m.act('a', { a: 'team', t: null });
-  m.act('a', { a: 'start' });
-  let acertos = 0, faltas = 0, voltas = 0;
-  while (m.S.phase !== 'over' && voltas++ < 40000) {
-    t += 200; m.tick(); r.tick();
-    if (m.S.phase === 'sum') {
-      acertos += m.S.turn.log.filter(l => l.r === 'ok').length; faltas += m.S.turn.log.filter(l => l.r === 'foul').length;
-      ok.deepEqual(m.S.turn.missed, []);
-      m.act('a', { a: 'next', n: m.S.turnNo });
+test('robôs jogam partidas inteiras sozinhos e os fiscais pegam os escorregões', () => {
+  let acertos = 0, faltas = 0;
+  for (let jogo = 0; jogo < 20; jogo++) {
+    let t = 1e6, voltas = 0; const m = Motor.novo('ROBOS', 'a', () => t), r = new Robos(m);
+    m.act('a', { a: 'join', name: 'a' }); m.act('a', { a: 'fill' }); m.act('a', { a: 'bot', t: 0 }); m.act('a', { a: 'bot', t: 0 });
+    m.act('a', { a: 'team', t: null });
+    m.act('a', { a: 'start' });
+    while (m.S.phase !== 'over' && voltas++ < 40000) {
+      t += 200; m.tick(); r.tick();
+      if (m.S.phase === 'sum') {
+        acertos += m.S.turn.log.filter(l => l.r === 'ok').length; faltas += m.S.turn.log.filter(l => l.r === 'foul').length;
+        ok.deepEqual(m.S.turn.missed, []);
+        m.act('a', { a: 'next', n: m.S.turnNo });
+      }
     }
+    ok.equal(m.S.phase, 'over');
   }
-  console.log(`   placar ${m.S.score} · ${acertos} acertos · ${faltas} flagras · ${m.S.turnNo} turnos`);
-  ok.equal(m.S.phase, 'over'); ok.ok(acertos > 4);
+  console.log(`   20 partidas · ${acertos} acertos · ${faltas} flagras`);
+  ok.ok(acertos > 80 && faltas > 10);
+});
+
+test('dicas prontas dos robôs nunca usam palavra proibida da carta', () => {
+  const r = new Robos(sala());
+  for (const c of [...NP.CARTAS, { w: 'Alfabeto', no: ['letra', 'começar', 'terminar'], dicas: [] }]) {
+    const dicas = r.montaDicas(c);
+    ok.ok(dicas.length);
+    for (const d of dicas) ok.equal(texto.flagra(d, c), -1, `${c.w}: ${d}`);
+  }
 });
 
 test('robô escorregou: gente tem 6 segundos pra flagrar antes de qualquer robô agir', () => {

@@ -10,6 +10,16 @@ Abra o site, crie uma sala e mande o link, o código de 5 letras ou o QR code. C
 
 Quem quiser só assistir pode ir pra plateia. Funciona bem numa TV, porque a plateia não vê a carta.
 
+## O show
+
+- **Narrador**: chama os times, vibra com os acertos, dedura quem falou proibida e anuncia o campeão. Pra não virar eco com todo mundo na mesma sala, só um aparelho narra: a TV da plateia ou, sem plateia, o de quem criou a sala. No menu dá pra ligar ou desligar em cada um.
+- **Vozes dos bonecos**: cada boneco lê em voz alta o que foi digitado, com a própria voz. Ela muda com a cor (tom), a boca (pressa) e o formato. Dá pra ouvir a sua tocando no seu boneco, antes de começar.
+- **Embalo**: acertos seguidos sobem o tom do sinal, ganham selo no placar e, a partir de três, botam fogo na tela. Não mudam a pontuação.
+- **Reações com som**: risada, palmas, fogo, grito, trombone triste e corneta.
+- **Luzes**: canhões de palco no ritmo da batucada, giroflex no flagra e globo de espelhos no fim. Saem no menu, em "Luzes do show", e também quando o aparelho pede menos movimento. Nada pisca mais de 3 vezes por segundo.
+
+As vozes são as que o aparelho já tem em português. Onde não tem nenhuma, os bonecos falam enrolado e o narrador fica quieto.
+
 ## Testar sozinho
 
 - **Treinar com robôs**: você e um robô contra dois. Eles dão dicas, chutam palpites, escorregam em palavra proibida e flagram você se escorregar. Quando um deles escorrega, os robôs ficam 6 segundos quietos pra dar tempo de você apertar o botão.
@@ -40,6 +50,7 @@ No Visual Studio 2026, abra `NaoPode.slnx` e tecle F5 (precisa do .NET 11; ele s
 ```
 node testes/cartas.test.js        # confere o baralho (nenhuma dica de robô fala proibida)
 node --test testes/motor.test.js  # regras do jogo e robôs
+node --test testes/narrador.test.js  # frases do narrador
 ```
 
 ## Como funciona
@@ -53,13 +64,15 @@ node --test testes/motor.test.js  # regras do jogo e robôs
 | `js/rede.js` | mensagens entre aparelhos |
 | `js/sala.js` | quem manda na sala e o que acontece quando alguém cai |
 | `js/tela.js`, `js/app.js` | telas e botões |
-| `js/som.js`, `js/efeitos.js`, `js/bonecos.js` | sons, confete e desenhos, tudo gerado na hora |
+| `js/som.js`, `js/efeitos.js`, `js/luzes.js`, `js/bonecos.js` | sons, confete, luzes e desenhos, tudo gerado na hora |
+| `js/narrador.js` | as frases do narrador; frase nova é só pôr na lista |
+| `js/voz.js` | a fila de falas e a voz de cada boneco |
 
 Não existe servidor próprio. Um dos aparelhos da sala roda as regras e manda pra cada jogador só o que ele pode ver; quem adivinha não recebe a carta. Se esse aparelho cair, outro assume em alguns segundos com o placar e o tempo preservados.
 
 As mensagens passam por servidores MQTT públicos e gratuitos (EMQX, HiveMQ, shiftr.io e Mosquitto), todos ao mesmo tempo, então a sala continua se um deles cair. O conteúdo vai criptografado com uma chave tirada do código da sala: quem tem o código entra, quem não tem não lê. Como são serviços públicos, não há garantia de disponibilidade. Pra usar um broker seu, troque a lista `BROKERS` em `js/rede.js`.
 
-O microfone fiscal (opcional, Chrome e Safari) usa o reconhecimento de voz do próprio navegador, que pode mandar o áudio pra nuvem do fabricante. Ele só acende a palavra na tela dos fiscais; quem decide apertar o botão é gente.
+O microfone fiscal (opcional, Chrome e Safari) usa o reconhecimento de voz do próprio navegador, que pode mandar o áudio pra nuvem do fabricante. Ele só acende a palavra na tela dos fiscais; quem decide apertar o botão é gente. Com ele ligado, o jogo não fala durante o turno, pra não ouvir a si mesmo.
 
 ## Créditos
 

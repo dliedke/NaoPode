@@ -1,7 +1,7 @@
 /* Transforma a visão do jogador em HTML. `h` escapa tudo que vem de fora; só passa cru o que é marcado com cru(). */
 (() => {
 const NP = globalThis.NP = globalThis.NP || {};
-const { boneco, icone, TIMES } = NP;
+const { boneco, icone, TIMES, narrador } = NP;
 
 const cru = html => ({ html });
 const val = x => x == null || x === false || x === true ? '' : Array.isArray(x) ? x.map(val).join('') : x.html !== undefined ? x.html : String(x).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -41,9 +41,14 @@ const quem = (v, id) => v.players.find(p => p.id === id) || { name: 'Alguém', a
 const maior = t => Math.max(4, ...String(t).split(/[\s-]+/).map(x => x.length));
 const btn = (a, txt, { cls = '', ico, d = {}, off, titulo } = {}) => h`<button type="button" class="${'b ' + cls}" data-a="${a}" ${cru(Object.entries(d).map(([k, x]) => `data-${k}="${val(x)}"`).join(' '))} ${off ? cru('disabled') : ''} ${titulo ? h`title="${titulo}" aria-label="${titulo}"` : ''}>${ico ? ic(ico) : ''}${txt ? h`<span>${txt}</span>` : ''}</button>`;
 
+/* fundo de cartaz com os canhões de luz e o pulso da batucada */
+const raios = extra => h`<div class="raios"><i class="pulso"></i><i class="canhao"></i><i class="canhao"></i><i class="canhao"></i><i class="canhao"></i>${extra}</div>`;
+const embalado = v => v.turn && (v.phase === 'play' || v.phase === 'freeze') ? narrador.seguidas(v.turn.log) : 0;
+const combo = (v, t) => { const n = v.turn?.team === t ? embalado(v) : 0; return n > 1 ? h`<em class="${'combo' + (n > 2 ? ' quente' : '')}" data-k="${'combo' + n}">${n} seguidas</em>` : ''; };
+
 const placar = v => h`<header class="placar" data-k="placar">
-  <div class="${'pt t0' + (v.turn?.team === 0 && v.phase !== 'over' ? ' vez' : '')}"><span>${TIMES[0]}</span><b data-k="${'s0-' + v.score[0]}">${v.score[0]}</b></div>
-  <div class="${'pt t1' + (v.turn?.team === 1 && v.phase !== 'over' ? ' vez' : '')}"><b data-k="${'s1-' + v.score[1]}">${v.score[1]}</b><span>${TIMES[1]}</span></div>
+  <div class="${'pt t0' + (v.turn?.team === 0 && v.phase !== 'over' ? ' vez' : '')}"><span>${TIMES[0]}</span><b data-k="${'s0-' + v.score[0]}">${v.score[0]}</b>${combo(v, 0)}</div>
+  <div class="${'pt t1' + (v.turn?.team === 1 && v.phase !== 'over' ? ' vez' : '')}"><b data-k="${'s1-' + v.score[1]}">${v.score[1]}</b><span>${TIMES[1]}</span>${combo(v, 1)}</div>
   ${btn('modal', '', { cls: 'menu', ico: 'menu', d: { m: 'menu' }, titulo: 'Menu' })}</header>`;
 
 const carta = (c, { chaveK, mini, ouviu, cls = '' } = {}) => h`<article class="${'carta ' + (mini ? 'mini ' : '') + cls}" data-k="${chaveK || 'c' + c.id}">
@@ -62,15 +67,15 @@ const caixa = (id, dica, ui) => h`<form class="caixa" data-k="caixa" data-f="fal
   ${ui.temMic ? h`<button type="button" class="${'b mic' + (ui.mic ? ' on' : '')}" data-a="mic" aria-pressed="${ui.mic ? 'true' : 'false'}" title="Falar no microfone" aria-label="Falar no microfone">${ic('mic')}</button>` : ''}
   <input id="${id}" name="t" maxlength="120" autocomplete="off" autocapitalize="off" enterkeyhint="send" placeholder="${dica}" aria-label="${dica}">
   <button class="b" title="Mandar" aria-label="Mandar">${ic('manda')}</button></form>`;
-const EMOJIS = ['😂', '👏', '🔥', '😱', '🤦'];
+const EMOJIS = ['😂', '👏', '🔥', '😱', '🤦', '📢'];
 const reacoes = () => h`<div class="reacoes" data-k="reacoes">${EMOJIS.map(e => h`<button type="button" data-a="re" data-e="${e}" aria-label="${'Reagir com ' + e}">${e}</button>`)}</div>`;
 const ziper = () => h`<div class="tempo" data-k="tempo" data-vivo><div class="ziper"><i class="aberto"><i></i></i><i class="puxador"></i></div><b class="seg">60</b></div>`;
 
 /* ---- capa ---- */
 function capa(ui) {
   const e = ui.eu, convite = ui.convite;
-  return h`<main class="capa" data-k="capa"><div class="raios"></div>
-  <section class="cartaz">${cru(NP.mascote())}
+  return h`<main class="capa" data-k="capa">${raios()}
+  <section class="cartaz"><button type="button" class="cutuca" data-a="cutuca" title="Cutucar" aria-label="Não Pode! Cutucar o mascote">${cru(NP.mascote())}</button>
     <span class="solta s1"><s>areia</s></span><span class="solta s2"><s>mar</s></span><span class="solta s3"><s>sol</s></span><span class="solta s4">praia?</span></section>
   <section class="entrada">
     <p class="chamada">Faça seu time adivinhar a palavra sem falar as proibidas. O outro time está de olho.</p>
@@ -84,7 +89,7 @@ function capa(ui) {
   </section></main>`;
 }
 
-const conectando = ui => h`<main class="espera" data-k="espera"><div class="raios"></div><div class="pulando">${bo(ui.eu.av)}</div><h1>Procurando a sala ${ui.codigo}</h1>
+const conectando = ui => h`<main class="espera" data-k="espera">${raios()}<div class="pulando">${bo(ui.eu.av)}</div><h1>Procurando a sala ${ui.codigo}</h1>
   <p>${ui.demora ? 'Tá demorando. Confere se o código está certo e se quem criou a sala está com o jogo aberto na tela.' : 'Só um instante...'}</p>${btn('sair', 'Voltar', { ico: 'volta' })}</main>`;
 
 /* ---- lobby ---- */
@@ -121,8 +126,8 @@ function pronto(v, ui) {
     plateia: ['Hora do show', `${g.name} vai dar as dicas.`]
   }[v.papel];
   const contando = v.phase === 'count';
-  return h`<main class="${'pronto t' + T.team}" data-k="${'pronto' + v.turnNo}"><div class="raios"></div>${placar(v)}
-  <section><p class="faixa">Vez dos ${TIMES[T.team]}${v.extra ? ', desempate!' : ''}</p>
+  return h`<main class="${'pronto t' + T.team}" data-k="${'pronto' + v.turnNo}">${raios()}${placar(v)}
+  <section><p class="faixa letreiro">Vez dos ${TIMES[T.team]}${v.extra ? ', desempate!' : ''}</p>
     <div class="estrela">${bo(g.av)}</div><h1>${souEu ? txt[0] : `${g.name} vai falar`}</h1><p class="papel">${souEu ? '' : h`<b>${txt[0]}.</b> `}${txt[1]}</p>
     ${contando ? h`<p class="faixa">Já vai...</p>` : souEu ? btn('valendo', 'Valendo!', { cls: 'gigante vermelho' }) : g.bot ? '' : h`<p class="espere">Esperando ${g.name} apertar "Valendo"</p>`}
     ${!contando && !g.bot && (souEu || !g.on || v.podeDono) && v.players.filter(p => p.team === T.team && p.on).length > 1 ? h`<button type="button" class="link" data-a="passa">Passar a vez pra outra pessoa</button>` : ''}</section></main>`;
@@ -170,23 +175,26 @@ function resumo(v, ui) {
   const T = v.turn, g = quem(v, T.giver), n = T.log.filter(l => l.r === 'ok').length;
   const tit = T.why === 'foul' ? `${g.name} falou “${T.foul.said}”` : T.why === 'left' ? 'Quem falava saiu do jogo' : 'Acabou o tempo!';
   const ultimo = (v.turnNo + 1) >= v.cfg.turns * 2 && (v.turnNo + 1) % 2 === 0 && v.score[0] !== v.score[1];
-  return h`<main class="${'resumo t' + T.team}" data-k="${'sum' + v.turnNo}"><div class="raios"></div>${placar(v)}
+  return h`<main class="${'resumo t' + T.team}" data-k="${'sum' + v.turnNo}">${raios()}${placar(v)}
   <section><div class="cabeca"><div class="cara grande">${bo(g.av, { fita: T.why === 'foul' })}</div><div><h1>${tit}</h1><p>${n ? `${TIMES[T.team]} acertaram ${n} ${n > 1 ? 'cartas' : 'carta'}.` : `${TIMES[T.team]} não acertaram nenhuma.`}</p></div></div>
     <ul class="lista">${T.log.map((l, i) => h`<li class="${l.r}" data-k="${'l' + i}" style="${'--i:' + i}">${ic(SELO[l.r])}<b>${l.w}</b><span>${l.r === 'foul' ? `disse "${l.said}"` : l.r === 'ok' ? (l.by ? quem(v, l.by).name + ' acertou' : '+1') : l.r === 'skip' ? 'pulou' : 'não deu tempo'}</span></li>`)}</ul>
     ${T.missed.length ? h`<p class="mosca">Os fiscais comeram mosca: passou ${T.missed.map((m, i) => h`${i ? ', ' : ''}<b>"${m.said}"</b> em ${m.w}`)}.</p>` : ''}
-    ${btn('proximo', ultimo ? 'Ver quem ganhou' : 'Próximo turno', { cls: 'gigante vermelho' })}</section></main>`;
+    ${btn('proximo', ultimo ? 'Ver quem ganhou' : 'Próximo turno', { cls: 'gigante vermelho' })}${reacoes()}</section></main>`;
 }
 
 /* ---- fim ---- */
-function fim(v, ui) {
-  const t = v.score[0] > v.score[1] ? 0 : 1, g = v.players.filter(p => p.team === t), ps = v.players.filter(p => p.team !== null);
+function premios(v) {
+  const ps = v.players.filter(p => p.team !== null);
   const top = k => { const m = ps.slice().sort((a, b) => b.st[k] - a.st[k])[0]; return m?.st[k] > 0 ? m : null; };
   const pl = (n, a, b) => `${n} ${n === 1 ? a : b}`;
-  const premios = [['Matraca de ouro', top('ok'), 'ok', n => pl(n, 'dica certeira', 'dicas certeiras')], ['Vidente', top('hit'), 'hit', n => pl(n, 'palpite certo', 'palpites certos')], ['Dedo-duro', top('buzz'), 'buzz', n => pl(n, 'flagra', 'flagras')], ['Língua solta', top('foul'), 'foul', n => pl(n, 'proibida dita', 'proibidas ditas')]].filter(p => p[1]);
-  return h`<main class="${'fim t' + t}" data-k="fim"><div class="raios"></div>${placar(v)}<section><h1>Deu ${TIMES[t]}!</h1><p class="final">${v.score[t]} a ${v.score[1 - t]}</p>
+  return [['Matraca de ouro', top('ok'), 'ok', n => pl(n, 'dica certeira', 'dicas certeiras')], ['Vidente', top('hit'), 'hit', n => pl(n, 'palpite certo', 'palpites certos')], ['Dedo-duro', top('buzz'), 'buzz', n => pl(n, 'flagra', 'flagras')], ['Língua solta', top('foul'), 'foul', n => pl(n, 'proibida dita', 'proibidas ditas')]].filter(p => p[1]);
+}
+function fim(v, ui) {
+  const t = v.score[0] > v.score[1] ? 0 : 1, g = v.players.filter(p => p.team === t);
+  return h`<main class="${'fim t' + t}" data-k="fim">${raios(h`<i class="bolinhas"></i>`)}${placar(v)}<section><h1 class="letreiro"><i class="globo"></i>Deu ${TIMES[t]}!<i class="globo"></i></h1><p class="final">${v.score[t]} a ${v.score[1 - t]}</p>
     <div class="podio">${g.map((p, i) => h`<div data-k="${'v' + p.id}" style="${'--i:' + i}">${bo(p.av)}<b>${p.name}</b></div>`)}</div>
-    <ul class="premios">${premios.map(([n, p, k, f]) => h`<li>${bo(p.av)}<div><b>${n}</b><span>${p.name}, ${f(p.st[k])}</span></div></li>`)}</ul>
-    ${btn('denovo', 'Jogar de novo', { cls: 'gigante vermelho' })}</section></main>`;
+    <ul class="premios">${premios(v).map(([n, p, k, f]) => h`<li>${bo(p.av)}<div><b>${n}</b><span>${p.name}, ${f(p.st[k])}</span></div></li>`)}</ul>
+    ${btn('denovo', 'Jogar de novo', { cls: 'gigante vermelho' })}${reacoes()}</section></main>`;
 }
 
 /* ---- janelas ---- */
@@ -201,11 +209,11 @@ const JANELAS = {
     <li><b>Vence</b> quem tiver mais pontos quando todos os turnos acabarem. Empatou, tem turno extra.</li></ol>
     <p class="nota">Joguem no mesmo lugar ou numa chamada de voz, cada um no seu celular. Sem poder falar? O dono da sala escolhe "Dicas digitadas" nas regras.</p>`),
   menu: (v, ui) => janela('Menu', h`${v && ['sum', 'ready'].includes(v.phase) && v.podeDono ? h`<div class="ajuste"><p>Corrigir o placar</p>${[0, 1].map(t => h`<div class="${'t' + t}"><span>${TIMES[t]}</span><button type="button" class="b" data-a="ajusta" data-t="${t}" data-d="-1" aria-label="${'Tirar ponto dos ' + TIMES[t]}">−</button><b>${v.score[t]}</b><button type="button" class="b" data-a="ajusta" data-t="${t}" data-d="1" aria-label="${'Dar ponto aos ' + TIMES[t]}">+</button></div>`)}</div>` : ''}
-    ${chave2('Efeitos sonoros', 'som', ui.som.som)}${chave2('Música', 'musica', ui.som.musica)}${chave2('Voz dos robôs', 'voz', ui.som.voz, 'Eles leem as dicas em voz alta')}${chave2('Vibração', 'vibra', ui.som.vibra)}
+    ${chave2('Efeitos sonoros', 'som', ui.som.som)}${chave2('Música', 'musica', ui.som.musica)}${chave2('Narrador', 'narra', ui.narra, 'Com todo mundo junto, um aparelho só já basta')}${chave2('Vozes dos bonecos', 'voz', ui.som.voz, 'Leem as dicas e os palpites digitados')}${chave2('Luzes do show', 'luz', ui.som.luz)}${chave2('Vibração', 'vibra', ui.som.vibra)}
     <div class="pilha">${btn('modal', 'Como se joga', { d: { m: 'ajuda' } })}${v && v.phase !== 'lobby' && v.podeDono ? btn('lobby', 'Encerrar partida e voltar pros times', { ico: 'volta' }) : ''}${v ? btn('sair', 'Sair da sala', { ico: 'sai' }) : ''}</div>`),
   qr: (v, ui) => janela('Entre pela câmera', h`<div class="qrzao">${cru(ui.qr || '')}<p>Aponte a câmera do celular, ou abra o jogo e digite</p><b>${v.room}</b><div>${btn('convidar', 'Mandar o link', { cls: 'vermelho', ico: 'manda' })}</div></div>`),
   perfil: (v, ui) => janela('Você', h`<div class="perfil"><button type="button" class="avatar" data-a="sorteia" title="Sortear outro" aria-label="Sortear outro">${bo(ui.eu.av)}<i>${ic('dado')}</i></button><label for="nome2">Seu nome<input id="nome2" data-i="nome" maxlength="14" value="${ui.eu.name}"></label></div>
-    <div class="pecas">${['Formato', 'Olhos', 'Boca', 'Cor', 'Enfeite'].map((n, i) => btn('peca', n, { d: { i } }))}</div>${btn('fecha', 'Pronto', { cls: 'vermelho larga' })}`),
+    <div class="pecas">${['Formato', 'Olhos', 'Boca', 'Cor', 'Enfeite'].map((n, i) => btn('peca', n, { d: { i } }))}${btn('ouvevoz', 'Ouvir', { cls: 'amarelo', ico: 'som', titulo: 'Ouvir a voz do boneco' })}</div><p class="nota">A voz muda junto: a cor dá o tom, a boca dá a pressa.</p>${btn('fecha', 'Pronto', { cls: 'vermelho larga' })}`),
   regras: (v, ui) => {
     const c = v.cfg, pode = v.podeDono, robo = v.players.some(p => p.bot);
     const op = (k, lista) => h`<div class="chips">${lista.map(([x, n]) => h`<button type="button" class="chip" aria-pressed="${(k === 'chat' ? v.chat : c[k]) === x ? 'true' : 'false'}" data-a="cfg" data-c="${k}" data-v="${JSON.stringify(x)}" ${pode && !(k === 'chat' && robo) ? '' : cru('disabled')}>${n}</button>`)}</div>`;
@@ -229,5 +237,5 @@ function tela(v, ui) {
   const aviso = ui.aviso ? h`<div class="aviso" data-k="aviso" role="status">${ui.aviso}</div>` : '';
   return val(h`${corpo}${j}${aviso}`);
 }
-NP.tela = { tela, morfa, maior };
+NP.tela = { tela, morfa, maior, premios, EMOJIS };
 })();

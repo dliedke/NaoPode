@@ -77,6 +77,7 @@ const I = {
   cartas: '<rect x="4" y="6" width="11" height="15" rx="2"/><path d="M9 6V4a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-4"/>',
   robo: '<rect x="5" y="8" width="14" height="11" rx="2"/><path d="M12 8V4M9 13h.01M15 13h.01M3 12v4M21 12v4" /><circle cx="12" cy="3.5" r="1"/>',
   mistura: '<path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/>',
+  som: '<path d="M4 10v4h4l5 4V6l-5 4Z" fill="currentColor"/><path d="M16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/>',
   volta: '<path d="M15 5l-7 7 7 7"/>',
   sai: '<path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/>',
   celular: '<rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18.500h2"/>',

@@ -1,6 +1,6 @@
-/* Cola tudo: cliques, teclado, som e efeitos em cima da sala. */
+/* Cola tudo: cliques, teclado, som, vozes, luzes e efeitos em cima da sala. */
 (() => {
-const { Sala, Rede, RedeMesa, som, fx } = NP;
+const { Sala, Rede, RedeMesa, som, voz, luz, fx, narrador } = NP;
 const $ = s => document.querySelector(s);
 const par = new URLSearchParams(location.search);
 const LETRAS = 'ABCDEFGHJKLMNPRSTUVXZ';
@@ -13,12 +13,12 @@ const ui = {
   eu: { id: null, name: '', av: NP.sorteiaBoneco(), ...le('np:eu') },
   convite: limpaCod(location.hash).length === 5 ? limpaCod(location.hash) : null,
   sala: null, codigo: '', solo: false, modal: null, aviso: null, qr: '', mic: false, demora: false, indo: false,
-  temMic: !!(globalThis.SpeechRecognition || globalThis.webkitSpeechRecognition), som: som.pref,
+  temMic: !!(globalThis.SpeechRecognition || globalThis.webkitSpeechRecognition), som: som.pref, narra: som.pref.narra ?? true,
   semRede: !!$('meta[name="np-sem-rede"]')
 };
 if (ui.semRede) ui.temMic = false;
 ui.eu.id = null;
-let v = null, evVisto = -1, falado = 0, fimEm = 0, correndo = false, segAnt = -1;
+let v = null, evVisto = -1, falado = 0, fimEm = 0, correndo = false, segAnt = -1, cena = 0;
 
 /* ---------- desenhar ---------- */
 let pedido = false;
@@ -42,56 +42,133 @@ function relogio() {
     z.querySelector('.seg').textContent = s;
     z.classList.toggle('acabando', s <= 10);
     if (correndo && s <= 10 && s > 0 && segAnt > s) { som.toca(s <= 5 ? 'tiqueForte' : 'tique'); if (s <= 5) som.vibra(25); }
+    if (correndo && s === 10 && segAnt === 11) { som.musica('fim'); narra('dez', {}, voz.PALPITE); }
     segAnt = s;
+    ambiente();
   }
   if (correndo && !relogio.on) { relogio.on = true; requestAnimationFrame(function q() { relogio.on = false; relogio(); }); }
 }
+
+/* a luz da sala segue o jogo: vermelho no fim do tempo, fogo pra quem embalou */
+function ambiente() {
+  const T = v?.turn, p = v?.phase;
+  luz.clima(p !== 'play' || !T ? '' : correndo && fimEm - performance.now() <= 10000 ? 'perigo' : narrador.seguidas(T.log) > 2 ? 'fogo' : '');
+}
+
+/* ---------- narrador ---------- */
+/* numa sala com todo mundo junto, vários celulares narrando fora de sincronia viram bagunça:
+   no automático só um narra, o primeiro da plateia (a TV) ou, sem plateia, o anfitrião */
+function narraAqui(n) {
+  if (som.pref.narra !== null) return som.pref.narra;
+  if (ui.mesa) return !som.mudo;
+  if (!n || ui.solo) return true;
+  const tv = n.players.find(p => p.team === null && p.on);
+  return (tv ? tv.id : n.auth) === ui.eu.id;
+}
+/* quem dá as dicas está com o microfone ligado? Então nenhum aparelho fala durante o turno: a voz do jogo cairia na escuta como se fosse dica */
+const escutando = x => ui.mic || !!x?.turn?.feed.some(m => m.k === 'voz');
+function narra(tipo, dados, peso) { if (ui.narra && !ui.mic && !(peso === voz.PALPITE && escutando(v))) voz.narrador(narrador.frase(tipo, dados), peso); }
+/* só acontece se a tela ainda for a mesma */
+function logo(ms, fn) { const c = cena; setTimeout(() => { if (c === cena) fn(); }, ms); }
 
 /* ---------- chegou visão nova ---------- */
 function recebe(n) {
   const velha = v, novos = evVisto < 0 ? [] : n.ev.filter(e => e.n > evVisto);
   evVisto = Math.max(evVisto, n.ev.at(-1)?.n ?? 0);
-  for (const e of novos) { try { acontece(e, n); } catch (x) { console.error(x); } }
-  v = n;
+  ui.narra = narraAqui(n);
+  if (velha?.phase !== n.phase || velha.turnNo !== n.turnNo) cena++;
+  if (velha?.phase === 'play' && n.phase !== 'play') voz.cala();
   if (n.turn) {
     correndo = n.turn.run && n.phase === 'play'; fimEm = performance.now() + n.turn.left;
     if (velha?.phase !== n.phase) segAnt = -1;
-    /* voz dos robôs */
+    /* cada boneco lê com a própria voz o que foi digitado */
     const ult = n.turn.feed.at(-1)?.n || 0;
     if (velha?.turnNo !== n.turnNo || ult < falado) falado = velha ? 0 : ult;
     for (const m of n.turn.feed) if (m.n > falado) {
       falado = m.n;
       const p = n.players.find(p => p.id === m.p);
-      if (n.phase === 'play' && p?.bot && m.k === 'dica' && !ui.mic) som.diz(m.t, .8 + (p.av[3] % 5) * .15);
+      if (n.phase === 'play' && p && p.id !== ui.eu.id && som.pref.voz && !escutando(n) && (m.k === 'dica' || m.k === 'chute')) voz.boneco(m.t, p.av, m.k === 'dica' ? voz.DICA : voz.PALPITE);
       if (m.k === 'chute' && m.p !== ui.eu.id || m.k === 'dica' && m.p !== ui.eu.id) som.toca('pop');
     }
   } else correndo = false;
-  som.musica({ lobby: 'festa', ready: 'festa', sum: 'festa', over: 'festa', play: n.turn && n.turn.left < 12000 ? 'fim' : 'tensa' }[n.phase] || null);
+  for (const e of novos) { try { acontece(e, n, novos); } catch (x) { console.error(x); } }
+  v = n;
+  if (!velha && n.phase === 'lobby') narra('chegada');
+  som.musica({ lobby: 'festa', ready: 'festa', sum: 'festa', over: fx.emSuspense() ? null : 'campeao', play: n.turn && n.turn.left < 12000 ? 'fim' : 'tensa' }[n.phase] || null);
   if (n.phase !== 'play' && n.phase !== 'freeze' || n.papel !== 'fala' && n.papel !== 'adivinha') mic(false);
-  if (n.phase !== 'play') som.cala();
   if (velha && velha.phase !== n.phase) { if (n.phase !== 'over') fx.paraFesta(); if (ui.modal && n.phase !== 'lobby') ui.modal = null; }
   if (ui.mesa) parent.postMessage({ np: 2, i: +par.get('i'), nome: ui.eu.name, papel: n.phase === 'play' || n.phase === 'freeze' ? n.papel : n.phase, time: n.players.find(p => p.id === ui.eu.id)?.team ?? null }, '*');
   acordado();
+  ambiente();
   pinta();
 }
 const nome = (n, id) => n.players.find(p => p.id === id)?.name || v?.players.find(p => p.id === id)?.name || 'Alguém';
-function acontece(e, n) {
-  const meuTime = n.players.find(p => p.id === ui.eu.id)?.team;
+const CORES_TIME = [['#ffc21a', '#fff', '#ef2b41', '#ff9f1c'], ['#18bfae', '#fff', '#ffc21a', '#8f7bff']];
+function acontece(e, n, novos) {
+  const eu = n.players.find(p => p.id === ui.eu.id), quem = e.p && n.players.find(p => p.id === e.p), T = n.turn, time = NP.TIMES[e.t];
   switch (e.k) {
-    case 'join': som.toca('entra'); break;
-    case 'shuffle': som.toca('pula'); break;
-    case 'start': fx.confete(innerWidth / 2, innerHeight / 2, 80); break;
-    case 'ready': som.toca('vez'); if (e.p === ui.eu.id) som.vibra([60, 60, 60]); break;
+    case 'join':
+      som.toca('entra');
+      if (e !== novos.findLast(x => x.k === 'join') || !quem || e.p === ui.eu.id || n.phase !== 'lobby') break;
+      if (!quem.bot) narra('entrou', { nome: quem.name });
+      else if (som.pref.voz) voz.boneco(narrador.frase('robo', { nome: quem.name }), quem.av);
+      break;
+    case 'shuffle': som.toca('pula'); som.toca('badum'); narra('sorteio'); break;
+    case 'start': som.toca('abre'); luz.clarao('#fff', 800, 1); fx.confete(innerWidth / 2, innerHeight / 2, 120, 14); break;
+    case 'ready': {
+      const abre = novos.some(x => x.k === 'start'), d = { nome: nome(n, e.p), time };
+      if (!abre) som.toca('vez');
+      if (e.p === ui.eu.id) som.vibra([60, 60, 60]);
+      logo(abre ? 700 : 350, () => narra(abre ? 'abertura' : n.extra ? 'desempate' : e.p === ui.eu.id && ui.solo ? 'minhavez' : 'vez', d));
+      break;
+    }
     case 'count': fx.contagem(3000); break;
-    case 'play': som.toca('vai'); som.vibra(90); break;
-    case 'ok': fx.cartaVoa(1); fx.acerto(e.w, meuTime === e.t); som.toca('ok'); if (meuTime === e.t) som.vibra(60); break;
-    case 'skip': fx.cartaVoa(-1); som.toca('pula'); break;
-    case 'buzz': som.toca('freia'); som.vibra(120); fx.treme(false); break;
+    case 'play': som.toca('vai'); som.vibra(90); luz.clarao('#fff', 700, .9); narra('valendo'); break;
+    case 'ok': {
+      const q = narrador.seguidas(T.log), meu = eu?.team === e.t;
+      fx.cartaVoa(1); fx.acerto(e.w, meu, e.t, q, narrador.embalo(q));
+      som.toca('ok', q); if (meu) som.vibra(q > 2 ? [60, 40, 60, 40, 90] : 60);
+      if (q > 2) { logo(260, () => som.toca(q > 4 ? 'torcida' : 'corneta')); fx.torcida(['🔥', '👏'], Math.min(q, 6)); }
+      /* com dica falada, o narrador só se mete quando o time embala, pra não atrapalhar quem fala */
+      if (n.chat || q > 2) narra(q > 1 ? 'seguidas' + Math.min(q, 6) : 'acerto', { n: q }, voz.PALPITE);
+      break;
+    }
+    case 'skip': fx.cartaVoa(-1); som.toca('pula'); if (n.chat) narra('pulou', {}, voz.PALPITE); break;
+    case 'buzz': som.toca('freia'); som.vibra(120); fx.treme(false); luz.clarao('#ef2b41', 600, .9); narra('apertou', { nome: nome(n, e.p) }); break;
+    case 'unbuzz': som.toca('badum'); narra('alarme', {}, voz.PALPITE); break;
     case 'heard': if (n.papel === 'fiscal') { som.toca('alerta'); som.vibra([40, 40, 40]); } break;
-    case 'time': som.toca('gongo'); som.vibra(300); fx.aviso('Tempo!', 'tempo-acabou'); break;
-    case 'foul': fx.naoPode({ said: e.said, w: e.w, acusador: nome(n, e.by), culpado: nome(n, e.giver), boneco: NP.boneco((n.players.find(p => p.id === e.giver) || { av: [0, 0, 0, 8, 0] }).av, { fita: true }) }); break;
-    case 'over': som.toca('fanfarra'); som.vibra([80, 60, 80, 60, 200]); fx.festa(e.t ? ['#18bfae', '#fff', '#ffc21a', '#0a7d73'] : ['#ffc21a', '#fff', '#ef2b41', '#ff9f1c']); break;
+    case 'time': {
+      const q = T.log.filter(l => l.r === 'ok').length, d = { time: NP.TIMES[T.team], pontos: narrador.pontos(q) };
+      som.toca('gongo'); som.vibra(300); fx.aviso('Tempo!', 'tempo-acabou'); luz.clarao('#fff', 800, .9);
+      logo(900, () => {
+        som.toca(q ? q > 2 ? 'torcida' : 'palmas' : 'trombone');
+        if (ui.narra) voz.narrador(narrador.frase(q ? 'tempo' : 'tempoZero', d) + (T.missed.length ? ' ' + narrador.frase('mosca') : ''));
+      });
+      break;
+    }
+    case 'foul':
+      fx.naoPode({ said: e.said, w: e.w, acusador: nome(n, e.by), culpado: nome(n, e.giver), boneco: NP.boneco((n.players.find(p => p.id === e.giver) || { av: [0, 0, 0, 8, 0] }).av, { fita: true }) });
+      fx.torcida(['😱', '🤦', '😂'], 5);
+      logo(1100, () => narra('flagra', { nome: nome(n, e.giver), palavra: e.said }));
+      break;
+    case 'over': {
+      const g = NP.tela.premios(n)[0], d = { time, a: n.score[e.t], b: n.score[1 - e.t] };
+      som.toca('rufo', 2); narra('suspense');
+      fx.suspense(2200, () => {
+        som.musica('campeao'); som.toca('fanfarra'); som.toca('torcida'); som.vibra([80, 60, 80, 60, 200]); fx.festa(CORES_TIME[e.t]);
+        logo(500, () => { if (ui.narra) voz.narrador(narrador.frase('fim', d) + (g ? ' ' + narrador.frase('premio', { premio: g[0], nome: g[1].name }) : '')); });
+      });
+      break;
+    }
   }
+}
+/* cada emoji tem seu barulho; quem dispara em rajada ganha só estalinhos */
+const BARULHO = { '😂': 'risada', '👏': 'palmas', '🔥': 'fogo', '😱': 'grito', '🤦': 'trombone', '📢': 'corneta' }, tocou = {};
+function reagiu(e) {
+  if (!NP.tela.EMOJIS.includes(e)) return;
+  const t = performance.now(), pode = t - (tocou[e] || -1e4) > 1200;
+  if (pode) tocou[e] = t;
+  fx.emoji(e); som.toca(pode ? BARULHO[e] : 'pop');
 }
 
 let tAviso;
@@ -119,7 +196,7 @@ function usaId(cod, id) {
 function pronta(s) {
   ui.sala = s; v = null; evVisto = -1; falado = 0; ui.demora = false; ui.modal = null;
   s.aoVer = recebe;
-  s.aoReagir = (id, e) => { if (['😂', '👏', '🔥', '😱', '🤦'].includes(e)) { fx.emoji(e); som.toca('pop'); } };
+  s.aoReagir = (id, e) => reagiu(e);
   s.aoStatus = () => {
     const semNet = s.rede && !s.rede.ligados, semDono = s.perdido;
     if (semNet && s.v) avisa('Sem conexão. Tentando voltar...', 0);
@@ -174,7 +251,8 @@ function marca() {
 function sai(avisar = true) {
   ui.sala?.sai();
   ui.sala = null; v = null; ui.modal = null; ui.convite = null; ui.aviso = null; correndo = false;
-  mic(false); som.cala(); fx.paraFesta(); som.musica(null);
+  cena++; ui.narra = narraAqui(null);
+  mic(false); voz.cala(); fx.paraFesta(); som.musica(null); luz.clima('');
   try { history.replaceState(null, '', location.pathname + location.search); } catch {}
   pinta();
 }
@@ -193,7 +271,7 @@ function mic(liga) {
   if (!liga) { if (ui.mic) { ui.mic = false; pinta(); } try { rec?.abort(); } catch {} rec = null; return; }
   const R = globalThis.SpeechRecognition || globalThis.webkitSpeechRecognition;
   if (!R || rec) return;
-  som.cala();
+  voz.cala();
   const r = rec = new R();
   r.lang = 'pt-BR'; r.continuous = true; r.interimResults = false;
   r.onresult = e => {
@@ -217,8 +295,14 @@ let ultRe = 0;
 const ACAO = {
   criar: cria, solo, entrar: () => entra(ui.convite), sair: () => sai(),
   semconvite: () => { ui.convite = null; },
-  sorteia: () => { ui.eu.av = NP.sorteiaBoneco(); salvaPerfil(); },
-  peca: d => { const i = +d.i; ui.eu.av = ui.eu.av.map((x, k) => k === i ? (x + 1) % NP.LIMITES_BONECO[i] : x); salvaPerfil(); },
+  sorteia: () => { ui.eu.av = NP.sorteiaBoneco(); som.toca('boing'); salvaPerfil(); },
+  cutuca: () => {
+    som.toca('boing'); som.vibra(40); narra('cutuca');
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) $('.mascote')?.animate([{ transform: 'none' }, { transform: 'scale(1.1,.88) rotate(-3deg)' }, { transform: 'scale(.94,1.08) rotate(3deg)' }, { transform: 'scale(1.03,.98)' }, { transform: 'none' }], { duration: 480, easing: 'ease-out' });
+    const r = $('.mascote')?.getBoundingClientRect(); if (r) fx.estrelada(r.left + r.width / 2, r.top + r.height * .4, 22, 8, ['#fff', '#ffc21a', '#8f7bff']);
+  },
+  ouvevoz: () => { if (!som.pref.som) return avisa('Os efeitos sonoros estão desligados no menu.'); voz.boneco(narrador.frase('teste', { nome: ui.eu.name || 'eu' }), ui.eu.av, voz.SHOW); },
+  peca: d => { const i = +d.i; ui.eu.av = ui.eu.av.map((x, k) => k === i ? (x + 1) % NP.LIMITES_BONECO[i] : x); som.toca('boing'); salvaPerfil(); },
   modal: d => { ui.modal = d.m; }, fecha: () => { ui.modal = null; },
   time: d => age({ a: 'team', t: d.t === '' ? null : +d.t }),
   bot: d => age({ a: 'bot', t: +d.t }), tira: d => age({ a: 'kick', p: d.p }),
@@ -238,10 +322,17 @@ const ACAO = {
   foi: d => age({ a: 'pick', i: +d.i, prev: !!d.prev }),
   proximo: () => age({ a: 'next', n: v.turnNo }), denovo: () => age({ a: 'again' }), lobby: () => { ui.modal = null; age({ a: 'again' }); },
   ajusta: d => age({ a: 'adj', t: +d.t, d: +d.d }),
-  som: d => som.muda(d.s), mic: () => mic(!ui.mic),
+  som: d => {
+    som.poe(d.s, d.s === 'narra' ? !ui.narra : !som.pref[d.s]);
+    ui.narra = narraAqui(v);
+    if (!som.pref.som || d.s === 'voz' || d.s === 'narra') voz.cala();
+    if (d.s === 'narra' && ui.narra) narra('valendo');
+    luz.aplica(); ambiente();
+  },
+  mic: () => mic(!ui.mic),
   re: d => { const t = Date.now(); if (t - ultRe < 220) return; ultRe = t; ui.sala?.reage(d.e); }
 };
-const SEM_CLIQUE = new Set(['flagra', 'acertou', 'pula', 're', 'foi']);
+const SEM_CLIQUE = new Set(['flagra', 'acertou', 'pula', 're', 'foi', 'cutuca', 'sorteia', 'peca', 'ouvevoz', 'comeca']);
 function salvaPerfil() {
   if (!ui.mesa) guarda('np:eu', { name: ui.eu.name, av: ui.eu.av });
   if (ui.sala && v) age({ a: 'profile', name: ui.eu.name, av: ui.eu.av });
@@ -304,6 +395,7 @@ vv?.addEventListener('resize', altura); vv?.addEventListener('scroll', altura); 
 /* ---------- começo ---------- */
 altura();
 fx.prepara();
+luz.aplica(); som.aoBater = luz.batida;
 if (par.has('mesa')) {
   ui.mesa = limpaCod(par.get('mesa')) || 'MESAA';
   ui.eu.name = par.get('nome') || 'Teste'; ui.eu.av = [+par.get('i') % 6, (+par.get('i') + 2) % 6, +par.get('i') % 6, (+par.get('i') * 3 + 1) % 10, (+par.get('i') + 1) % 7];

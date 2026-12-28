@@ -141,13 +141,6 @@ function toca(n, ...x) {
   const em = performance.now();
   ctx.resume().then(() => performance.now() - em < 300 && vai()).catch(() => {});
 }
-/* fala enrolada, uma sílaba por vogal: quebra o galho onde o navegador não tem voz em português. Devolve a duração em ms */
-function balbucia(txt, altura = 1) {
-  if (!pref.som || mudo || !ctx || ctx.state !== 'running') return 0;
-  const v = (NP.texto.norm(txt).match(/[aeiou]/g) || ['a']).slice(0, 16), f = 100 + altura * 110;
-  v.forEach((x, i) => { const k = f * (.9 + Math.random() * .3); canta(k, x, i * .1, .1, { vol: .4, ate: k * (.92 + Math.random() * .16), para: v[i + 1] || x }); });
-  return v.length * 100 + 80;
-}
 
 /* ---------- batucada: surdo, tamborim, agogô, cavaquinho e um baixo. O clima muda com a tela ---------- */
 let clima = null, passo = 0, prox = 0, baixa = false;
@@ -192,7 +185,7 @@ function vibra(p) { if (pref.vibra && !mudo) try { navigator.vibrate?.(p); } cat
 function poe(k, v) { pref[k] = v; try { localStorage.setItem('np:som', JSON.stringify(pref)); } catch {} }
 
 NP.som = {
-  toca, musica, balbucia, abaixa, vibra, poe, pref, liga, SONS: Object.keys(SONS),
+  toca, musica, abaixa, vibra, poe, pref, liga, SONS: Object.keys(SONS),
   aoBater() {}, emudece() { mudo = true; }, get mudo() { return mudo; }
 };
 })();

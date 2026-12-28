@@ -24,7 +24,8 @@ const limpaFala = t => String(t).replace(/\p{Extended_Pictographic}|\uFE0F/gu, '
 
 function fala(f) {
   f.txt = limpaFala(f.txt);
-  if (!som.pref.som || som.mudo || !f.txt) return;
+  /* sem voz em português no aparelho, fica quieto */
+  if (!som.pref.som || som.mudo || !f.txt || !vozes.length) return;
   f.em = performance.now();
   if (f.peso >= DICA) fila = fila.filter(x => x.peso > f.peso);
   const corta = atual && f.peso >= DICA && f.peso >= atual.peso;
@@ -42,7 +43,6 @@ function anda() {
   if (!f) return;
   atual = f;
   const fim = () => { if (atual === f) { clearTimeout(vigia); atual = null; anda(); } };
-  if (!vozes.length) { vigia = setTimeout(fim, f.av ? som.balbucia(f.txt, jeito(f.av).tom) : 0); return; }
   const j = f.av ? jeito(f.av) : null, u = f.u = new SpeechSynthesisUtterance(f.txt);
   u.voice = j ? vozes[j.qual % vozes.length] : doShow; u.lang = u.voice.lang;
   u.pitch = j ? j.tom : .95; u.rate = j ? j.pressa : 1.18; u.volume = 1;
@@ -55,7 +55,7 @@ function para() { if (atual) { atual = null; clearTimeout(vigia); synth?.cancel(
 function cala() { fila = []; para(); som.abaixa(false); }
 
 NP.voz = {
-  PALPITE, DICA, SHOW, cala,
+  PALPITE, DICA, SHOW, cala, get tem() { return !!vozes.length; },
   boneco: (txt, av, peso = DICA) => fala({ txt, av, peso }),
   narrador: (txt, peso = SHOW) => fala({ txt, peso })
 };

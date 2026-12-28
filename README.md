@@ -18,7 +18,7 @@ Quem quiser só assistir pode ir pra plateia. Funciona bem numa TV, porque a pla
 - **Reações com som**: risada, palmas, fogo, grito, trombone triste e corneta.
 - **Luzes**: canhões de palco no ritmo da batucada, giroflex no flagra e globo de espelhos no fim. Saem no menu, em "Luzes do show", e também quando o aparelho pede menos movimento. Nada pisca mais de 3 vezes por segundo.
 
-As vozes são as que o aparelho já tem em português. Onde não tem nenhuma, os bonecos falam enrolado e o narrador fica quieto.
+As vozes são as que o aparelho já tem em português. Onde não tem nenhuma, os bonecos e o narrador ficam quietos.
 
 ## Testar sozinho
 

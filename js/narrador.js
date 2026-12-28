@@ -7,7 +7,7 @@ const NP = globalThis.NP = globalThis.NP || {};
 const FRASES = {
   chegada: ['Bem-vindos ao Não Pode! Quem tem língua solta, que se cuide!', 'Tá começando o Não Pode! O jogo em que falar demais custa caro!', 'Chega mais, que hoje tem Não Pode! Aqui quem se empolga, se entrega!'],
   entrou: ['{nome} chegou chegando!', 'Olha quem apareceu: {nome}!', 'Abram alas pra {nome}!', 'Segura, que {nome} tá na área!', 'Bah, agora ficou sério! {nome} entrou no jogo!'],
-  robo: ['{nome} na área! Bip, bop!', 'Bateria cheia e língua afiada!', 'Oi, humanos! Vim ganhar de vocês!', 'Bip, bop! Hoje eu não erro nenhuma!'],
+  robo: ['{nome} na área!', 'Bateria cheia e língua afiada!', 'Oi, humanos! Vim ganhar de vocês!', 'Hoje eu não erro nenhuma!'],
   sorteio: ['Embaralhou tudo! Agora quero ver!', 'Trocou, trocou! Olha os times novos aí!', 'O destino escolheu! Reclamações, só com ele!'],
   abertura: ['Respeitável público! Vai começar o Não Pode! Quem abre são os {time}, com {nome} no microfone!', 'Luz, som e boca fechada! Os {time} começam, com {nome} nas dicas!', 'Hoje tem marmelada? Tem, sim senhor! Abrindo o show, {time}, com {nome}!'],
   vez: ['Vez dos {time}! {nome}, mostra o que sabe!', 'Agora é com os {time}! Capricha, {nome}!', 'Lá vêm os {time}! {nome} no microfone!', 'Atenção, {time}! {nome} vai dar o recado!', 'Sai da frente, que é a vez dos {time}! Vai, {nome}!'],

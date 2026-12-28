@@ -301,7 +301,7 @@ const ACAO = {
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) $('.mascote')?.animate([{ transform: 'none' }, { transform: 'scale(1.1,.88) rotate(-3deg)' }, { transform: 'scale(.94,1.08) rotate(3deg)' }, { transform: 'scale(1.03,.98)' }, { transform: 'none' }], { duration: 480, easing: 'ease-out' });
     const r = $('.mascote')?.getBoundingClientRect(); if (r) fx.estrelada(r.left + r.width / 2, r.top + r.height * .4, 22, 8, ['#fff', '#ffc21a', '#8f7bff']);
   },
-  ouvevoz: () => { if (!som.pref.som) return avisa('Os efeitos sonoros estão desligados no menu.'); voz.boneco(narrador.frase('teste', { nome: ui.eu.name || 'eu' }), ui.eu.av, voz.SHOW); },
+  ouvevoz: () => { if (!som.pref.som) return avisa('Os efeitos sonoros estão desligados no menu.'); if (!voz.tem) return avisa('Este aparelho não tem voz em português.'); voz.boneco(narrador.frase('teste', { nome: ui.eu.name || 'eu' }), ui.eu.av, voz.SHOW); },
   peca: d => { const i = +d.i; ui.eu.av = ui.eu.av.map((x, k) => k === i ? (x + 1) % NP.LIMITES_BONECO[i] : x); som.toca('boing'); salvaPerfil(); },
   modal: d => { ui.modal = d.m; }, fecha: () => { ui.modal = null; },
   time: d => age({ a: 'team', t: d.t === '' ? null : +d.t }),

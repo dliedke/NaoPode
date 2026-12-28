@@ -93,7 +93,7 @@ const conectando = ui => h`<main class="espera" data-k="espera">${raios()}<div c
   <p>${ui.demora ? 'Tá demorando. Confere se o código está certo e se quem criou a sala está com o jogo aberto na tela.' : 'Só um instante...'}</p>${btn('sair', 'Voltar', { ico: 'volta' })}</main>`;
 
 /* ---- lobby ---- */
-const resumoRegras = c => [`${c.time} segundos`, `${c.turns} ${c.turns > 1 ? 'turnos' : 'turno'} por time`, c.skips === 99 ? 'pulos à vontade' : c.skips === 0 ? 'sem pular' : `${c.skips} ${c.skips > 1 ? 'pulos' : 'pulo'}`, c.foul === 'turn' ? 'proibida encerra o turno' : 'proibida perde a carta'];
+const resumoRegras = c => [`${c.time} s`, `${c.turns} ${c.turns > 1 ? 'turnos' : 'turno'} cada`, c.skips === 99 ? 'pulos à vontade' : c.skips === 0 ? 'sem pular' : `${c.skips} ${c.skips > 1 ? 'pulos' : 'pulo'}`, `${c.proib} proibidas`].join(', ') + (c.foul === 'turn' ? '. Falou, acaba o turno.' : '. Falou, perde a carta.');
 function lobby(v, ui) {
   const meu = quem(v, ui.eu.id), falta = [0, 1].some(t => v.players.filter(p => p.team === t).length < 2);
   const col = t => {
@@ -107,7 +107,7 @@ function lobby(v, ui) {
     ${btn('convidar', 'Convidar', { cls: 'vermelho', ico: 'manda' })}`}${btn('modal', '', { cls: 'menu', ico: 'menu', d: { m: 'menu' }, titulo: 'Menu' })}</header>
   <div class="colunas">${col(0)}${col(1)}</div>
   ${plateia.length || meu.team !== null && !ui.solo ? h`<div class="plateia">${plateia.length ? h`<span>Na plateia: ${plateia.map(p => p.name).join(', ')}</span>` : ''}${meu.team !== null ? h`<button type="button" class="link" data-a="time" data-t="">Só quero assistir (bom pra TV)</button>` : ''}</div>` : ''}
-  <footer class="base"><button type="button" class="regras" data-a="modal" data-m="regras">${ic('regras')}<span>${resumoRegras(v.cfg).join(', ')}. ${v.chat ? 'Dicas digitadas.' : 'Dicas faladas.'}</span></button>
+  <footer class="base"><button type="button" class="regras" data-a="modal" data-m="regras">${ic('regras')}<span>${resumoRegras(v.cfg)} ${v.chat ? 'Dicas digitadas.' : 'Dicas faladas.'}</span></button>
     <div>${btn('modal', v.custom ? `Cartas da galera (${v.custom})` : 'Criar cartas', { ico: 'cartas', d: { m: 'cartas' } })}
     ${btn('embaralha', '', { ico: 'mistura', titulo: 'Sortear os times' })}
     ${falta ? btn('completa', 'Completar com robôs', { cls: 'amarelo', ico: 'robo' }) : v.podeDono ? btn('comeca', 'Começar', { cls: 'vermelho grande' }) : h`<p class="espere">Esperando ${quem(v, v.owner).name} começar</p>`}</div></footer></main>`;
@@ -203,7 +203,7 @@ const chave2 = (nome, k, on, dica) => h`<button type="button" class="chave" role
 const JANELAS = {
   ajuda: () => janela('Como se joga', h`<ol class="passos">
     <li><b>Dois times.</b> A cada turno, uma pessoa vê a carta e dá dicas pro próprio time adivinhar a palavra grande.</li>
-    <li><b>Não pode</b> falar a palavra da carta, nenhuma das quatro proibidas, nem parentes delas (se "nadar" é proibida, "nadando" também é). Gesto e mímica também não valem.</li>
+    <li><b>Não pode</b> falar a palavra da carta, nenhuma das proibidas, nem parentes delas (se "nadar" é proibida, "nadando" também é). Gesto e mímica também não valem.</li>
     <li><b>Acertaram?</b> Quem está falando toca em Acertaram! e vem outra carta. Travou? Pula.</li>
     <li><b>O time adversário vê a mesma carta.</b> Se ouvir uma proibida, aperta o botão vermelho e diz qual foi. O turno acaba ali e o time que flagrou ganha 1 ponto.</li>
     <li><b>Vence</b> quem tiver mais pontos quando todos os turnos acabarem. Empatou, tem turno extra.</li></ol>
@@ -221,13 +221,14 @@ const JANELAS = {
       <h3>Tempo de cada turno</h3>${op('time', NP.OPCOES.time.map(x => [x, x + ' s']))}
       <h3>Turnos por time</h3>${op('turns', NP.OPCOES.turns.map(x => [x, x]))}
       <h3>Pulos por turno</h3>${op('skips', NP.OPCOES.skips.map(x => [x, x === 99 ? 'À vontade' : x === 0 ? 'Nenhum' : x]))}
+      <h3>Proibidas em cada carta</h3>${op('proib', NP.OPCOES.proib.map(x => [x, x]))}
       <h3>Falou palavra proibida</h3>${op('foul', [['turn', 'Acaba o turno'], ['card', 'Só perde a carta']])}
       <h3>Como as dicas são dadas</h3>${op('chat', [[false, 'Faladas'], [true, 'Digitadas']])}${robo ? h`<p class="nota">Com robô na sala as dicas são sempre digitadas (ou ditadas no microfone), senão eles não entendem.</p>` : ''}
       <h3>Baralhos</h3><div class="chips">${Object.entries(NP.BARALHOS).map(([k, b]) => h`<button type="button" class="chip" aria-pressed="${c.cats.includes(k) ? 'true' : 'false'}" data-a="baralho" data-b="${k}" ${pode ? '' : cru('disabled')}>${b.nome}</button>`)}</div>`, 'alta');
   },
   cartas: (v) => janela('Cartas da galera', h`<p>Invente cartas com as piadas internas do grupo. Elas entram no sorteio junto com as outras, e nunca caem pra você adivinhar.</p>
     <form class="novacarta" data-f="carta"><label for="nw">Palavra pra adivinhar<input id="nw" name="w" maxlength="26" autocomplete="off" required></label>
-    <fieldset><legend>Proibidas (pelo menos 3)</legend>${[0, 1, 2, 3].map(i => h`<input id="${'n' + i}" name="n" maxlength="26" autocomplete="off" aria-label="${'Proibida ' + (i + 1)}" ${i < 3 ? cru('required') : ''}>`)}</fieldset><button class="b vermelho larga">Pôr no baralho</button></form>
+    <fieldset><legend>Proibidas${v.cfg.proib > 3 ? ' (pelo menos 3)' : ''}</legend>${Array.from({ length: v.cfg.proib }, (_, i) => h`<input id="${'n' + i}" name="n" maxlength="26" autocomplete="off" aria-label="${'Proibida ' + (i + 1)}" ${i < 3 ? cru('required') : ''}>`)}</fieldset><button class="b vermelho larga">Pôr no baralho</button></form>
     ${v.minhas.length ? h`<h3>Suas cartas</h3><ul class="minhas">${v.minhas.map(c => h`<li data-k="${c.id}"><div><b>${c.w}</b><span>${c.no.join(', ')}</span></div><button type="button" class="tira" data-a="rasga" data-id="${c.id}" aria-label="${'Apagar ' + c.w}">${ic('x')}</button></li>`)}</ul>` : ''}`, 'alta')
 };
 

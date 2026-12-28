@@ -104,7 +104,7 @@ class Robos {
     /* no fim do turno não escorrega: o tempo acabaria antes de alguém conseguir flagrar */
     if (!this.escorregou && n >= 1 && m.resta() > CHANCE_FLAGRA + 1000 && Math.random() < 0.2) {
       this.escorregou = true;
-      txt = sorteia(ESCORREGA).replace('{x}', sorteia(alvo.no).toLowerCase());
+      txt = sorteia(ESCORREGA).replace('{x}', sorteia(m.proibidas(alvo)).toLowerCase());
     } else txt = this.roteiro.shift();
     if (!txt) {
       if (T.skips > 0) return void m.act(g.id, { a: 'skip', c: T.card });

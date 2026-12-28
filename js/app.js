@@ -73,6 +73,7 @@ function logo(ms, fn) { const c = cena; setTimeout(() => { if (c === cena) fn();
 
 /* ---------- chegou visão nova ---------- */
 function recebe(n) {
+  n.cfg = { ...NP.PADRAO, ...n.cfg }; /* o anfitrião pode estar com o jogo antigo aberto */
   const velha = v, novos = evVisto < 0 ? [] : n.ev.filter(e => e.n > evVisto);
   evVisto = Math.max(evVisto, n.ev.at(-1)?.n ?? 0);
   ui.narra = narraAqui(n);
@@ -354,7 +355,7 @@ document.addEventListener('submit', e => {
   if (q === 'fala') { const t = f.t.value.trim(); if (t) { age(v.papel === 'fala' ? { a: 'clue', t, via: 'txt' } : { a: 'guess', t }); f.t.value = ''; } f.t.focus(); }
   if (q === 'carta') {
     const w = f.w.value.trim(), no = [...f.querySelectorAll('[name=n]')].map(x => x.value.trim()).filter(Boolean);
-    if (w && no.length >= 3) { age({ a: 'addCard', w, no }); f.reset(); f.w.focus(); som.toca('ok'); avisa('Carta no baralho!'); }
+    if (w && no.length >= Math.min(3, v.cfg.proib)) { age({ a: 'addCard', w, no }); f.reset(); f.w.focus(); som.toca('ok'); avisa('Carta no baralho!'); }
   }
 });
 /* atalhos no computador */
@@ -363,7 +364,7 @@ document.addEventListener('keydown', e => {
   if (!v?.turn || ui.modal || e.repeat || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
   const esp = e.code === 'Space' || e.key === 'Enter';
   if (v.phase === 'freeze' && v.turn.buzz.by === ui.eu.id) {
-    if (/^[1-5]$/.test(e.key)) { const b = document.querySelectorAll('.picker > .opcoes .opcao')[e.key - 1]; b?.click(); e.preventDefault(); }
+    if (/^[1-6]$/.test(e.key)) { const b = document.querySelectorAll('.picker > .opcoes .opcao')[e.key - 1]; b?.click(); e.preventDefault(); }
     return;
   }
   if (e.target.closest?.('button') && esp && !e.target.matches('.naopode-btn, .acertou, .pular')) return;

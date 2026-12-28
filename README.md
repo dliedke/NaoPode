@@ -27,13 +27,14 @@ As vozes são as que o aparelho já tem em português. Onde não tem nenhuma, os
 
 ## Regras
 
+- Cada carta mostra 4 palavras proibidas. Nas regras dá pra escolher de 2 a 5.
 - Acertou: 1 ponto pro time que está adivinhando.
 - Falou proibida (ou a própria palavra, ou parente dela): o turno acaba e o time que flagrou ganha 1 ponto. Nas regras dá pra trocar por "só perde a carta".
 - O tempo congela enquanto o fiscal escolhe a palavra. Alarme falso devolve o tempo. Também dá pra apontar a carta anterior, se a pessoa já tinha passado pra próxima.
 - Empate no fim: um turno extra pra cada time até desempatar.
 - O dono da sala corrige o placar no menu, entre um turno e outro.
 
-Atalhos no computador: `espaço` = acertaram ou NÃO PODE, `→` = pular, `1` a `5` = escolher a palavra dita.
+Atalhos no computador: `espaço` = acertaram ou NÃO PODE, `→` = pular, `1` a `6` = escolher a palavra dita.
 
 ## Rodar
 

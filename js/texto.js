@@ -32,7 +32,7 @@ function contem(frase, termo) {
   return false;
 }
 
-/* devolve o índice da palavra proibida dita (0–3), 5 se falou a própria palavra da carta, ou -1 */
+/* devolve o índice da palavra proibida dita (0–4), 5 se falou a própria palavra da carta, ou -1 */
 function flagra(frase, carta) {
   if (contem(frase, carta.w)) return 5;
   if (fortes(carta.w).some(p => p.length > 3 && contem(frase, p))) return 5;

@@ -131,11 +131,45 @@ test('quem sai no meio não trava a partida', () => {
   ok.equal(m.S.phase, 'ready');
 });
 
-test('carta da galera: de três a quatro proibidas', () => {
+test('a sala escolhe quantas proibidas valem em cada carta', () => {
+  ok.equal(sala().S.cfg.proib, 4, 'padrão');
+  for (const n of NP.OPCOES.proib) {
+    const { m, T, fala, fiscal } = jogando({ proib: n, chat: true });
+    const c = m.carta(T.card), vista = m.visao(fiscal).turn.card.no;
+    ok.deepEqual(vista, c.no.slice(0, n));
+    c.no.forEach((p, i) => {
+      T.slip = null; m.act(fala, { a: 'clue', t: 'tipo ' + p });
+      const vale = texto.flagra('tipo ' + p, { w: c.w, no: vista });
+      ok.equal(T.slip ? T.slip.i : -1, vale); if (i < n) ok.ok(vale >= 0);
+    });
+    m.act(fiscal, { a: 'buzz' });
+    if (n < 5) ok.equal(m.act(fiscal, { a: 'pick', i: n }), false, 'fora da regra não dá pra apontar');
+    ok.ok(m.act(fiscal, { a: 'pick', i: n - 1 })); ok.equal(T.foul.said, c.no[n - 1]);
+  }
+});
+
+test('só o dono muda quantas proibidas, e só antes de começar', () => {
   const m = sala();
-  ok.equal(m.act('a', { a: 'addCard', w: 'Violão', no: ['corda', 'música'] }), false);
-  ok.ok(m.act('a', { a: 'addCard', w: 'Violão', no: ['corda', 'música', 'tocar', 'madeira', 'roda'] }));
-  ok.deepEqual(m.S.custom[0].no, ['corda', 'música', 'tocar', 'madeira']);
+  ok.equal(m.act('b', { a: 'cfg', k: 'proib', v: 5 }), false);
+  for (const v of [0, 1, 6, '5', null]) ok.equal(m.act('a', { a: 'cfg', k: 'proib', v }), false);
+  ok.ok(m.act('a', { a: 'cfg', k: 'proib', v: 5 })); ok.equal(m.visao('b').cfg.proib, 5);
+  m.act('a', { a: 'start' }); ok.equal(m.act('a', { a: 'cfg', k: 'proib', v: 3 }), false);
+});
+
+test('sala guardada por versão antiga ganha o padrão das regras novas', () => {
+  const S = JSON.parse(JSON.stringify(sala({ time: 90 }).S)); delete S.cfg.proib;
+  const m = new Motor(S);
+  ok.equal(m.S.cfg.proib, 4); ok.equal(m.S.cfg.time, 90);
+});
+
+test('carta da galera segue a regra da sala', () => {
+  const no = ['corda', 'música', 'tocar', 'madeira', 'roda', 'braço'];
+  for (const [proib, min] of [[2, 2], [3, 3], [4, 3], [5, 3]]) {
+    const m = sala({ proib });
+    ok.equal(m.act('a', { a: 'addCard', w: 'Violão', no: no.slice(0, min - 1) }), false);
+    ok.ok(m.act('a', { a: 'addCard', w: 'Violão', no }));
+    ok.deepEqual(m.S.custom[0].no, no.slice(0, proib));
+  }
 });
 
 test('entrada maluca não derruba o motor', () => {

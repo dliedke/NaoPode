@@ -11,9 +11,11 @@ const OPCOES = {
   time: [30, 45, 60, 90, 120],
   turns: [1, 2, 3, 4, 6, 8],
   skips: [0, 1, 3, 5, 99],
+  proib: [2, 3, 4, 5],
   foul: ['turn', 'card'],
   chat: [false, true]
 };
+const PADRAO = { time: 60, turns: 3, skips: 3, proib: 4, foul: 'turn', chat: false };
 const sorteia = a => a[Math.floor(Math.random() * a.length)];
 const lim = (n, a, b) => Math.max(a, Math.min(b, n));
 
@@ -21,6 +23,8 @@ class Motor {
   constructor(dados, agora = () => Date.now()) {
     this.agora = agora;
     this.S = dados || null;
+    /* estado guardado por uma versão antiga pode não ter as regras mais novas */
+    if (dados) dados.cfg = { ...PADRAO, ...dados.cfg };
     this.mudou = () => {};
   }
 
@@ -28,7 +32,7 @@ class Motor {
     const m = new Motor(null, agora);
     m.S = {
       e: 1, s: 0, room: sala, owner: dono, auth: dono, phase: 'lobby',
-      cfg: { time: 60, turns: 3, skips: 3, foul: 'turn', chat: false, cats: Object.keys(NP.BARALHOS) },
+      cfg: { ...PADRAO, cats: Object.keys(NP.BARALHOS) },
       players: [], score: [0, 0], turnNo: 0, first: 0, turn: null, used: [], custom: [], cn: 0, ev: [], en: 0, bn: 0
     };
     return m;
@@ -38,6 +42,8 @@ class Motor {
   p(id) { return this.S.players.find(p => p.id === id); }
   time(t) { return this.S.players.filter(p => p.team === t); }
   carta(id) { return typeof id === 'number' ? NP.CARTAS[id] : this.S.custom.find(c => c.id === id); }
+  /* a sala escolhe quantas proibidas valem em cada carta */
+  proibidas(c) { return c.no.slice(0, this.S.cfg.proib); }
   dono(id) { return id === this.S.owner || !this.p(this.S.owner)?.on; }
   get chat() { return this.S.cfg.chat || this.S.players.some(p => p.bot); }
   papel(id) {
@@ -160,7 +166,7 @@ class Motor {
   /* ---------- o que cada um enxerga ---------- */
   visao(pid) {
     const S = this.S, T = S.turn, papel = this.papel(pid);
-    const aberta = c => c && { id: c.id, w: c.w, no: c.no, cat: c.cat };
+    const aberta = c => c && { id: c.id, w: c.w, no: this.proibidas(c), cat: c.cat };
     const v = {
       e: S.e, s: S.s, room: S.room, owner: S.owner, auth: S.auth, dep: S.dep || null, phase: S.phase, cfg: S.cfg, chat: this.chat,
       players: S.players, score: S.score, turnNo: S.turnNo, first: S.first, ev: S.ev, papel, podeDono: this.dono(pid),
@@ -235,8 +241,8 @@ const ACOES = {
     else return false;
   },
   addCard(pid, a, S) {
-    const w = limpa(a.w, 26), no = (Array.isArray(a.no) ? a.no : []).slice(0, 4).map(x => limpa(x, 26)).filter(Boolean);
-    if (!w || no.length < 3 || S.custom.length >= MAX_CARTAS_SALA) return false;
+    const w = limpa(a.w, 26), no = (Array.isArray(a.no) ? a.no : []).slice(0, S.cfg.proib).map(x => limpa(x, 26)).filter(Boolean);
+    if (!w || no.length < Math.min(3, S.cfg.proib) || S.custom.length >= MAX_CARTAS_SALA) return false;
     S.custom.push({ id: 'x' + (++S.cn), w, no, cat: 'sala', by: pid, dicas: [] });
   },
   rmCard(pid, a, S) {
@@ -278,10 +284,10 @@ const ACOES = {
   clue(pid, a, S, T) {
     const t = limpa(a.t, 140);
     if (S.phase !== 'play' || pid !== T.giver || !t) return false;
-    const c = this.carta(T.card), i = flagra(t, c);
+    const c = this.carta(T.card), no = this.proibidas(c), i = flagra(t, { w: c.w, no });
     if (this.chat || a.via === 'voz') this.fala(pid, a.via === 'voz' ? 'voz' : 'dica', t);
     if (i >= 0) {
-      T.slip = { card: T.card, i, said: i === 5 ? c.w : c.no[i], at: this.agora() };
+      T.slip = { card: T.card, i, said: i === 5 ? c.w : no[i], at: this.agora() };
       if (a.via === 'voz') { T.heard = { i, t }; this.ev('heard'); }
     }
   },
@@ -303,12 +309,12 @@ const ACOES = {
     if (S.phase !== 'freeze' || T.buzz.by !== pid) return false;
     this.solta();
   },
-  /* quem apertou diz qual palavra foi: i de 0 a 3 = proibidas, 5 = a própria palavra da carta */
+  /* quem apertou diz qual palavra foi: i de 0 a 4 = proibidas, 5 = a própria palavra da carta */
   pick(pid, a, S, T) {
     if (S.phase !== 'freeze' || T.buzz.by !== pid) return false;
     const naPrev = !!a.prev && T.prev && T.log[T.prev.i].r !== 'foul';
     const c = this.carta(naPrev ? T.prev.id : T.card);
-    const said = a.i === 5 ? c.w : c.no[a.i];
+    const said = a.i === 5 ? c.w : this.proibidas(c)[a.i];
     if (!said) return false;
     if (naPrev) {
       const item = T.log[T.prev.i];
@@ -386,4 +392,5 @@ Object.assign(Motor.prototype, {
 NP.Motor = Motor;
 NP.TIMES = TIMES;
 NP.OPCOES = OPCOES;
+NP.PADRAO = PADRAO;
 })();

@@ -203,7 +203,7 @@ const chave2 = (nome, k, on, dica) => h`<button type="button" class="chave" role
 const JANELAS = {
   ajuda: () => janela('Como se joga', h`<ol class="passos">
     <li><b>Dois times.</b> A cada turno, uma pessoa vê a carta e dá dicas pro próprio time adivinhar a palavra grande.</li>
-    <li><b>Não pode</b> falar a palavra da carta, nenhuma das cinco proibidas, nem parentes delas (se "nadar" é proibida, "nadando" também é). Gesto e mímica também não valem.</li>
+    <li><b>Não pode</b> falar a palavra da carta, nenhuma das quatro proibidas, nem parentes delas (se "nadar" é proibida, "nadando" também é). Gesto e mímica também não valem.</li>
     <li><b>Acertaram?</b> Quem está falando toca em Acertaram! e vem outra carta. Travou? Pula.</li>
     <li><b>O time adversário vê a mesma carta.</b> Se ouvir uma proibida, aperta o botão vermelho e diz qual foi. O turno acaba ali e o time que flagrou ganha 1 ponto.</li>
     <li><b>Vence</b> quem tiver mais pontos quando todos os turnos acabarem. Empatou, tem turno extra.</li></ol>
@@ -227,7 +227,7 @@ const JANELAS = {
   },
   cartas: (v) => janela('Cartas da galera', h`<p>Invente cartas com as piadas internas do grupo. Elas entram no sorteio junto com as outras, e nunca caem pra você adivinhar.</p>
     <form class="novacarta" data-f="carta"><label for="nw">Palavra pra adivinhar<input id="nw" name="w" maxlength="26" autocomplete="off" required></label>
-    <fieldset><legend>Proibidas (pelo menos 3)</legend>${[0, 1, 2, 3, 4].map(i => h`<input id="${'n' + i}" name="n" maxlength="26" autocomplete="off" aria-label="${'Proibida ' + (i + 1)}" ${i < 3 ? cru('required') : ''}>`)}</fieldset><button class="b vermelho larga">Pôr no baralho</button></form>
+    <fieldset><legend>Proibidas (pelo menos 3)</legend>${[0, 1, 2, 3].map(i => h`<input id="${'n' + i}" name="n" maxlength="26" autocomplete="off" aria-label="${'Proibida ' + (i + 1)}" ${i < 3 ? cru('required') : ''}>`)}</fieldset><button class="b vermelho larga">Pôr no baralho</button></form>
     ${v.minhas.length ? h`<h3>Suas cartas</h3><ul class="minhas">${v.minhas.map(c => h`<li data-k="${c.id}"><div><b>${c.w}</b><span>${c.no.join(', ')}</span></div><button type="button" class="tira" data-a="rasga" data-id="${c.id}" aria-label="${'Apagar ' + c.w}">${ic('x')}</button></li>`)}</ul>` : ''}`, 'alta')
 };
 

@@ -235,7 +235,7 @@ const ACOES = {
     else return false;
   },
   addCard(pid, a, S) {
-    const w = limpa(a.w, 26), no = (Array.isArray(a.no) ? a.no : []).slice(0, 5).map(x => limpa(x, 26)).filter(Boolean);
+    const w = limpa(a.w, 26), no = (Array.isArray(a.no) ? a.no : []).slice(0, 4).map(x => limpa(x, 26)).filter(Boolean);
     if (!w || no.length < 3 || S.custom.length >= MAX_CARTAS_SALA) return false;
     S.custom.push({ id: 'x' + (++S.cn), w, no, cat: 'sala', by: pid, dicas: [] });
   },
@@ -303,7 +303,7 @@ const ACOES = {
     if (S.phase !== 'freeze' || T.buzz.by !== pid) return false;
     this.solta();
   },
-  /* quem apertou diz qual palavra foi: i de 0 a 4 = proibidas, 5 = a própria palavra da carta */
+  /* quem apertou diz qual palavra foi: i de 0 a 3 = proibidas, 5 = a própria palavra da carta */
   pick(pid, a, S, T) {
     if (S.phase !== 'freeze' || T.buzz.by !== pid) return false;
     const naPrev = !!a.prev && T.prev && T.log[T.prev.i].r !== 'foul';

@@ -363,7 +363,7 @@ document.addEventListener('keydown', e => {
   if (!v?.turn || ui.modal || e.repeat || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
   const esp = e.code === 'Space' || e.key === 'Enter';
   if (v.phase === 'freeze' && v.turn.buzz.by === ui.eu.id) {
-    if (/^[1-6]$/.test(e.key)) { const b = document.querySelectorAll('.picker > .opcoes .opcao')[e.key - 1]; b?.click(); e.preventDefault(); }
+    if (/^[1-5]$/.test(e.key)) { const b = document.querySelectorAll('.picker > .opcoes .opcao')[e.key - 1]; b?.click(); e.preventDefault(); }
     return;
   }
   if (e.target.closest?.('button') && esp && !e.target.matches('.naopode-btn, .acertou, .pular')) return;

@@ -22,7 +22,7 @@ function jogando(cfg) {
 
 test('só fala e fiscal enxergam a carta', () => {
   const { m, fala, fiscal, adivinha } = jogando();
-  ok.ok(m.visao(fala).turn.card.no.length === 5);
+  ok.ok(m.visao(fala).turn.card.no.length === 4);
   ok.deepEqual(m.visao(fiscal).turn.card, m.visao(fala).turn.card);
   const v = m.visao(adivinha);
   ok.equal(v.turn.card, null);
@@ -131,6 +131,13 @@ test('quem sai no meio não trava a partida', () => {
   ok.equal(m.S.phase, 'ready');
 });
 
+test('carta da galera: de três a quatro proibidas', () => {
+  const m = sala();
+  ok.equal(m.act('a', { a: 'addCard', w: 'Violão', no: ['corda', 'música'] }), false);
+  ok.ok(m.act('a', { a: 'addCard', w: 'Violão', no: ['corda', 'música', 'tocar', 'madeira', 'roda'] }));
+  ok.deepEqual(m.S.custom[0].no, ['corda', 'música', 'tocar', 'madeira']);
+});
+
 test('entrada maluca não derruba o motor', () => {
   const { m } = jogando();
   for (const a of [null, 1, {}, { a: 'constructor' }, { a: 'cfg', k: '__proto__', v: 1 }, { a: 'pick', i: 99 }, { a: 'team', t: 7 }, { a: 'clue', t: { x: 1 } }, { a: 'addCard', w: '<b>', no: 'x' }])
@@ -139,9 +146,9 @@ test('entrada maluca não derruba o motor', () => {
 });
 
 test('texto: flagra e acerto', () => {
-  const praia = { w: 'Praia', no: ['areia', 'mar', 'sol', 'biquíni', 'onda'] };
-  ok.equal(texto.flagra('pega umas ONDAS lá', praia), 4);
-  ok.equal(texto.flagra('de biquini', praia), 3);
+  const praia = { w: 'Praia', no: ['areia', 'mar', 'biquíni', 'onda'] };
+  ok.equal(texto.flagra('pega umas ONDAS lá', praia), 3);
+  ok.equal(texto.flagra('de biquini', praia), 2);
   ok.equal(texto.flagra('marcar um encontro', praia), -1);
   ok.equal(texto.flagra('as praias do sul', praia), 5);
   ok.ok(texto.acertou('mico leao dourado', 'Mico-leão-dourado'));

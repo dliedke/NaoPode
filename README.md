@@ -33,7 +33,7 @@ As vozes são as que o aparelho já tem em português. Onde não tem nenhuma, os
 - Empate no fim: um turno extra pra cada time até desempatar.
 - O dono da sala corrige o placar no menu, entre um turno e outro.
 
-Atalhos no computador: `espaço` = acertaram ou NÃO PODE, `→` = pular, `1` a `6` = escolher a palavra dita.
+Atalhos no computador: `espaço` = acertaram ou NÃO PODE, `→` = pular, `1` a `5` = escolher a palavra dita.
 
 ## Rodar
 

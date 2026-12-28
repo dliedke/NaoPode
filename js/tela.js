@@ -93,7 +93,7 @@ const conectando = ui => h`<main class="espera" data-k="espera">${raios()}<div c
   <p>${ui.demora ? 'Tá demorando. Confere se o código está certo e se quem criou a sala está com o jogo aberto na tela.' : 'Só um instante...'}</p>${btn('sair', 'Voltar', { ico: 'volta' })}</main>`;
 
 /* ---- lobby ---- */
-const resumoRegras = c => [`${c.time} s`, `${c.turns} ${c.turns > 1 ? 'turnos' : 'turno'} cada`, c.skips === 99 ? 'pulos à vontade' : c.skips === 0 ? 'sem pular' : `${c.skips} ${c.skips > 1 ? 'pulos' : 'pulo'}`, `${c.proib} proibidas`].join(', ') + (c.foul === 'turn' ? '. Falou, acaba o turno.' : '. Falou, perde a carta.');
+const resumoRegras = c => [`${c.time} s`, `${c.turns} ${c.turns > 1 ? 'turnos' : 'turno'} cada`, c.skips === 99 ? 'pulos à vontade' : c.skips === 0 ? 'sem pular' : `${c.skips} ${c.skips > 1 ? 'pulos' : 'pulo'}`, `${c.proib} proibidas`].join(', ') + '.';
 function lobby(v, ui) {
   const meu = quem(v, ui.eu.id), falta = [0, 1].some(t => v.players.filter(p => p.team === t).length < 2);
   const col = t => {
@@ -107,7 +107,7 @@ function lobby(v, ui) {
     ${btn('convidar', 'Convidar', { cls: 'vermelho', ico: 'manda' })}`}${btn('modal', '', { cls: 'menu', ico: 'menu', d: { m: 'menu' }, titulo: 'Menu' })}</header>
   <div class="colunas">${col(0)}${col(1)}</div>
   ${plateia.length || meu.team !== null && !ui.solo ? h`<div class="plateia">${plateia.length ? h`<span>Na plateia: ${plateia.map(p => p.name).join(', ')}</span>` : ''}${meu.team !== null ? h`<button type="button" class="link" data-a="time" data-t="">Só quero assistir (bom pra TV)</button>` : ''}</div>` : ''}
-  <footer class="base"><button type="button" class="regras" data-a="modal" data-m="regras">${ic('regras')}<span>${resumoRegras(v.cfg)} ${v.chat ? 'Dicas digitadas.' : 'Dicas faladas.'}</span></button>
+  <footer class="base"><button type="button" class="regras" data-a="modal" data-m="regras"><span>${resumoRegras(v.cfg)} <span class="folgado">${v.cfg.foul === 'turn' ? 'Falou, acaba o turno.' : 'Falou, perde a carta.'}</span> ${v.chat ? 'Dicas digitadas.' : 'Dicas faladas.'}</span><span class="b">${ic('regras')}${v.podeDono ? 'Configurar' : 'Ver regras'}</span></button>
     <div>${btn('modal', v.custom ? `Cartas da galera (${v.custom})` : 'Criar cartas', { ico: 'cartas', d: { m: 'cartas' } })}
     ${btn('embaralha', '', { ico: 'mistura', titulo: 'Sortear os times' })}
     ${falta ? btn('completa', 'Completar com robôs', { cls: 'amarelo', ico: 'robo' }) : v.podeDono ? btn('comeca', 'Começar', { cls: 'vermelho grande' }) : h`<p class="espere">Esperando ${quem(v, v.owner).name} começar</p>`}</div></footer></main>`;
@@ -207,7 +207,7 @@ const JANELAS = {
     <li><b>Acertaram?</b> Quem está falando toca em Acertaram! e vem outra carta. Travou? Pula.</li>
     <li><b>O time adversário vê a mesma carta.</b> Se ouvir uma proibida, aperta o botão vermelho e diz qual foi. O turno acaba ali e o time que flagrou ganha 1 ponto.</li>
     <li><b>Vence</b> quem tiver mais pontos quando todos os turnos acabarem. Empatou, tem turno extra.</li></ol>
-    <p class="nota">Joguem no mesmo lugar ou numa chamada de voz, cada um no seu celular. Sem poder falar? O dono da sala escolhe "Dicas digitadas" nas regras.</p>`),
+    <p class="nota">Joguem no mesmo lugar ou numa chamada de voz, cada um no seu celular. Sem poder falar? O dono da sala toca em Configurar e escolhe "Dicas digitadas".</p>`),
   menu: (v, ui) => janela('Menu', h`${v && ['sum', 'ready'].includes(v.phase) && v.podeDono ? h`<div class="ajuste"><p>Corrigir o placar</p>${[0, 1].map(t => h`<div class="${'t' + t}"><span>${TIMES[t]}</span><button type="button" class="b" data-a="ajusta" data-t="${t}" data-d="-1" aria-label="${'Tirar ponto dos ' + TIMES[t]}">−</button><b>${v.score[t]}</b><button type="button" class="b" data-a="ajusta" data-t="${t}" data-d="1" aria-label="${'Dar ponto aos ' + TIMES[t]}">+</button></div>`)}</div>` : ''}
     ${chave2('Efeitos sonoros', 'som', ui.som.som)}${chave2('Música', 'musica', ui.som.musica)}${chave2('Narrador', 'narra', ui.narra, 'Com todo mundo junto, um aparelho só já basta')}${chave2('Vozes dos bonecos', 'voz', ui.som.voz, 'Leem as dicas e os palpites digitados')}${chave2('Luzes do show', 'luz', ui.som.luz)}${chave2('Vibração', 'vibra', ui.som.vibra)}
     <div class="pilha">${btn('modal', 'Como se joga', { d: { m: 'ajuda' } })}${v && v.phase !== 'lobby' && v.podeDono ? btn('lobby', 'Encerrar partida e voltar pros times', { ico: 'volta' }) : ''}${v ? btn('sair', 'Sair da sala', { ico: 'sai' }) : ''}</div>`),

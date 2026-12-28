@@ -168,10 +168,12 @@ label { display: grid; gap: 4px; }
 .base { display: grid; gap: 10px; padding: 12px var(--sr) calc(var(--sb) + 16px) var(--sl); border-top: var(--linha); }
 .base > div { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; }
 .base > div > .b:last-child, .espere { flex: 1 1 190px; }
-.regras { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 6px 12px; border: 0; border-radius: 12px; background: #efeaf6; text-align: left; font-size: 15px; line-height: 1.3; }
+.regras { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 4px 8px 9px 12px; border: 0; border-radius: 12px; background: #efeaf6; text-align: left; font-size: 15px; line-height: 1.3; }
+.regras .b { flex: none; min-height: 42px; padding: 6px 12px; font-size: 17px; line-height: 1.1; white-space: nowrap; }
+.regras:active .b { transform: translateY(4px); box-shadow: 0 1px 0 var(--tinta); }
 .espere { padding: 10px; text-align: center; font-weight: 800; }
-@media (max-width: 599px) { .time ul:has(li:nth-child(3)) { grid-template-columns: 1fr 1fr; gap: 10px 2px; } .time ul:has(li:nth-child(3)) .cara { width: 70px; } .time ul:has(li:nth-child(3)) .pessoa b { font-size: 14px; } }
-@media (min-width: 860px) { .base { grid-template-columns: 1fr auto; align-items: center; } .base > div { flex-wrap: nowrap; } .base .b { white-space: nowrap; } .regras { width: auto; justify-self: start; } .time { padding-top: 30px; gap: 24px; } .time ul { grid-template-columns: repeat(auto-fit, minmax(130px, 150px)); justify-content: center; } }
+@media (max-width: 599px) { .regras { font-size: 14px; } .regras .folgado { display: none; } .time ul:has(li:nth-child(3)) { grid-template-columns: 1fr 1fr; gap: 10px 2px; } .time ul:has(li:nth-child(3)) .cara { width: 70px; } .time ul:has(li:nth-child(3)) .pessoa b { font-size: 14px; } }
+@media (min-width: 860px) { .base { grid-template-columns: 1fr auto; align-items: center; } .base > div { flex-wrap: nowrap; } .base .b { white-space: nowrap; } .base > div > .b { flex-shrink: 0; } .regras { width: auto; justify-self: start; } .time { padding-top: 30px; gap: 24px; } .time ul { grid-template-columns: repeat(auto-fit, minmax(130px, 150px)); justify-content: center; } }
 
 /* placar */
 .placar { display: grid; grid-template-columns: 1fr 1fr auto; padding: calc(var(--st) + 10px) var(--sr) 0 var(--sl); width: 100%; max-width: 1080px; margin: 0 auto; }

@@ -2,11 +2,13 @@
 
 Jogo de festa em dois times, no navegador do celular ou do computador. Uma pessoa vê a carta e faz o time adivinhar a palavra **sem falar as proibidas**. O time adversário vê a mesma carta e, se ouvir uma proibida, aperta o botão vermelho, diz qual foi e acaba com o turno.
 
-São 288 cartas em português, em 8 baralhos, mais as que a galera inventar na hora.
+Joga-se em português ou em inglês, onde ele se chama **Nope!**. São 288 cartas em cada língua, em 8 baralhos, mais as que a galera inventar na hora. As cartas em inglês não são tradução: foram escritas pra quem joga em inglês.
 
 ## Jogar
 
 Abra o site, crie uma sala e mande o link, o código de 5 letras ou o QR code. Cada pessoa entra no próprio aparelho. Dá pra jogar no mesmo lugar, numa chamada de voz, ou só digitando (opção "Dicas digitadas" nas regras).
+
+A língua se escolhe na capa ou, com a sala criada, em "Configurar". Ela vale pra sala inteira e vai junto no convite: quem abre o link ou lê o QR code já cai no jogo naquela língua. Sem convite, a capa segue a língua do aparelho.
 
 Quem quiser só assistir pode ir pra plateia. Funciona bem numa TV, porque a plateia não vê a carta.
 
@@ -18,7 +20,7 @@ Quem quiser só assistir pode ir pra plateia. Funciona bem numa TV, porque a pla
 - **Reações com som**: risada, palmas, fogo, grito, trombone triste e corneta.
 - **Luzes**: canhões de palco no ritmo da batucada, giroflex no flagra e globo de espelhos no fim. Saem no menu, em "Luzes do show", e também quando o aparelho pede menos movimento. Nada pisca mais de 3 vezes por segundo.
 
-As vozes são as que o aparelho já tem em português. Onde não tem nenhuma, os bonecos e o narrador ficam quietos.
+As vozes são as que o aparelho já tem na língua da sala. Onde não tem nenhuma, os bonecos e o narrador ficam quietos.
 
 ## Testar sozinho
 
@@ -49,17 +51,19 @@ e abra `http://localhost:8000`. As salas online precisam de `https` ou `localhos
 No Visual Studio 2026, abra `NaoPode.slnx` e tecle F5 (precisa do .NET 11; ele só serve a pasta, o jogo não usa .NET). Sobe em `http://localhost:5081`; o perfil "Mesa de teste" abre direto a `mesa.html`.
 
 ```
-node testes/cartas.test.js        # confere o baralho (nenhuma dica de robô fala proibida)
-node --test testes/motor.test.js  # regras do jogo e robôs
+node testes/cartas.test.js           # confere os baralhos (nenhuma dica de robô fala proibida)
+node --test testes/motor.test.js     # regras do jogo e robôs
 node --test testes/narrador.test.js  # frases do narrador
+node --test testes/lingua.test.js    # tradução completa e língua no convite
 ```
 
 ## Como funciona
 
 | Arquivo | O que faz |
 | --- | --- |
-| `js/cartas.js` | o baralho; carta nova é uma linha nova |
-| `js/texto.js` | compara palavras: plural, acento, parentes, erro de digitação |
+| `js/lingua.js` | as línguas e a tradução das telas; o texto em português é a chave |
+| `js/cartas.js`, `js/cartas-en.js` | os baralhos; carta nova é uma linha nova |
+| `js/texto.js` | compara palavras em cada língua: plural, acento, parentes, erro de digitação |
 | `js/motor.js` | as regras, sem tela nem rede |
 | `js/robos.js` | os robôs |
 | `js/rede.js` | mensagens entre aparelhos |
@@ -68,6 +72,7 @@ node --test testes/narrador.test.js  # frases do narrador
 | `js/som.js`, `js/efeitos.js`, `js/luzes.js`, `js/bonecos.js` | sons, confete, luzes e desenhos, tudo gerado na hora |
 | `js/narrador.js` | as frases do narrador; frase nova é só pôr na lista |
 | `js/voz.js` | a fila de falas e a voz de cada boneco |
+| `en/index.html` | porta de entrada do convite em inglês, pra prévia do link sair em inglês |
 
 Não existe servidor próprio. Um dos aparelhos da sala roda as regras e manda pra cada jogador só o que ele pode ver; quem adivinha não recebe a carta. Se esse aparelho cair, outro assume em alguns segundos com o placar e o tempo preservados.
 

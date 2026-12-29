@@ -1,7 +1,10 @@
 /* node --test testes/narrador.test.js — o que o narrador fala */
-for (const f of ['cartas', 'texto', 'narrador']) require('../js/' + f + '.js');
-const { test } = require('node:test'), ok = require('node:assert');
-const { FRASES, CURTAS, frase, seguidas, embalo, pontos } = NP.narrador;
+for (const f of ['lingua', 'narrador']) require('../js/' + f + '.js');
+const { test: roda } = require('node:test'), ok = require('node:assert');
+const { CURTAS, frase, seguidas, embalo, pontos } = NP.narrador;
+/* cada teste passa pelas duas línguas */
+let FRASES;
+const test = (nome, fn) => { for (const l of ['pt', 'en']) roda(`${l}: ${nome}`, () => { NP.lingua.usa(l); FRASES = NP.narrador.FRASES[l]; fn(l); }); };
 
 const DADOS = { nome: 'Dona Cotinha', time: 'Tagarelas', palavra: 'geladeira', pontos: '3 pontos', premio: 'Matraca de ouro', n: 7, a: 5, b: 3 };
 
@@ -28,7 +31,7 @@ test('com o turno rolando ele fala rapidinho e não cita nome nem palavra', () =
   }
 });
 
-test('conta os acertos seguidos', () => {
+test('conta os acertos seguidos', l => {
   const log = s => [...s].map(r => ({ r: { o: 'ok', p: 'skip', f: 'foul' }[r] }));
   ok.equal(seguidas([]), 0);
   ok.equal(seguidas(log('ooo')), 3);
@@ -36,5 +39,9 @@ test('conta os acertos seguidos', () => {
   ok.equal(seguidas(log('oof')), 0);
   ok.equal(embalo(1), ''); ok.ok(embalo(2)); ok.equal(embalo(9), embalo(6));
   for (let n = 2; n <= 6; n++) ok.ok(FRASES['seguidas' + n], 'seguidas' + n);
-  ok.equal(pontos(1), '1 ponto'); ok.equal(pontos(2), '2 pontos');
+  ok.deepEqual([pontos(1), pontos(2)], { pt: ['1 ponto', '2 pontos'], en: ['1 point', '2 points'] }[l]);
+});
+
+roda('as duas línguas têm os mesmos tipos de frase', () => {
+  ok.deepEqual(Object.keys(NP.narrador.FRASES.en), Object.keys(NP.narrador.FRASES.pt));
 });

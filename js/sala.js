@@ -22,9 +22,8 @@ class Sala {
   }
   get anfitriao() { return !!this.motor; }
 
-  cria(cfg = {}) {
-    const m = NP.Motor.novo(this.codigo, this.eu.id);
-    Object.assign(m.S.cfg, cfg);
+  cria(lang) {
+    const m = NP.Motor.novo(this.codigo, this.eu.id, undefined, lang);
     this.assume(m);
     m.act(this.eu.id, { a: 'join', name: this.eu.name, av: this.eu.av });
   }

@@ -1,6 +1,6 @@
 /* Cola tudo: cliques, teclado, som, vozes, luzes e efeitos em cima da sala. */
 (() => {
-const { Sala, Rede, RedeMesa, som, voz, luz, fx, narrador } = NP;
+const { Sala, Rede, RedeMesa, som, voz, luz, fx, narrador, lingua, tr } = NP;
 const $ = s => document.querySelector(s);
 const par = new URLSearchParams(location.search);
 const LETRAS = 'ABCDEFGHJKLMNPRSTUVXZ';
@@ -9,9 +9,10 @@ const le = (k, sessao) => { try { return JSON.parse((sessao ? sessionStorage : l
 const novoId = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), x => (x % 36).toString(36)).join('');
 const limpaCod = s => String(s || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 5);
 
+const chegou = lingua.doLink(location.hash);
 const ui = {
   eu: { id: null, name: '', av: NP.sorteiaBoneco(), ...le('np:eu') },
-  convite: limpaCod(location.hash).length === 5 ? limpaCod(location.hash) : null,
+  convite: limpaCod(chegou.cod).length === 5 ? limpaCod(chegou.cod) : null,
   sala: null, codigo: '', solo: false, modal: null, aviso: null, qr: '', mic: false, demora: false, indo: false,
   temMic: !!(globalThis.SpeechRecognition || globalThis.webkitSpeechRecognition), som: som.pref, narra: som.pref.narra ?? true,
   semRede: !!$('meta[name="np-sem-rede"]')
@@ -19,6 +20,16 @@ const ui = {
 if (ui.semRede) ui.temMic = false;
 ui.eu.id = null;
 let v = null, evVisto = -1, falado = 0, fimEm = 0, correndo = false, segAnt = -1, cena = 0;
+
+/* ---------- língua ---------- */
+/* na capa vale a do convite, a última escolhida aqui ou a do aparelho; dentro da sala, a da sala */
+function falaEm(l) {
+  lingua.usa(l);
+  document.documentElement.lang = lingua.LINGUAS[lingua.atual].fala;
+  document.title = tr('Não Pode!');
+  voz.cala(); voz.acha();
+  if (ui.sala) marca();
+}
 
 /* ---------- desenhar ---------- */
 let pedido = false;
@@ -74,6 +85,7 @@ function logo(ms, fn) { const c = cena; setTimeout(() => { if (c === cena) fn();
 /* ---------- chegou visão nova ---------- */
 function recebe(n) {
   n.cfg = { ...NP.PADRAO, ...n.cfg }; /* o anfitrião pode estar com o jogo antigo aberto */
+  if (n.cfg.lang !== lingua.atual) falaEm(n.cfg.lang);
   const velha = v, novos = evVisto < 0 ? [] : n.ev.filter(e => e.n > evVisto);
   evVisto = Math.max(evVisto, n.ev.at(-1)?.n ?? 0);
   ui.narra = narraAqui(n);
@@ -98,15 +110,15 @@ function recebe(n) {
   som.musica({ lobby: 'festa', ready: 'festa', sum: 'festa', over: fx.emSuspense() ? null : 'campeao', play: n.turn && n.turn.left < 12000 ? 'fim' : 'tensa' }[n.phase] || null);
   if (n.phase !== 'play' && n.phase !== 'freeze' || n.papel !== 'fala' && n.papel !== 'adivinha') mic(false);
   if (velha && velha.phase !== n.phase) { if (n.phase !== 'over') fx.paraFesta(); if (ui.modal && n.phase !== 'lobby') ui.modal = null; }
-  if (ui.mesa) parent.postMessage({ np: 2, i: +par.get('i'), nome: ui.eu.name, papel: n.phase === 'play' || n.phase === 'freeze' ? n.papel : n.phase, time: n.players.find(p => p.id === ui.eu.id)?.team ?? null }, '*');
+  if (ui.mesa) parent.postMessage({ np: 2, i: +par.get('i'), nome: ui.eu.name, papel: n.phase === 'play' || n.phase === 'freeze' ? n.papel : n.phase, time: n.players.find(p => p.id === ui.eu.id)?.team ?? null, lang: lingua.atual }, '*');
   acordado();
   ambiente();
   pinta();
 }
-const nome = (n, id) => n.players.find(p => p.id === id)?.name || v?.players.find(p => p.id === id)?.name || 'Alguém';
+const nome = (n, id) => n.players.find(p => p.id === id)?.name || v?.players.find(p => p.id === id)?.name || tr('Alguém');
 const CORES_TIME = [['#ffc21a', '#fff', '#ef2b41', '#ff9f1c'], ['#18bfae', '#fff', '#ffc21a', '#8f7bff']];
 function acontece(e, n, novos) {
-  const eu = n.players.find(p => p.id === ui.eu.id), quem = e.p && n.players.find(p => p.id === e.p), T = n.turn, time = NP.TIMES[e.t];
+  const eu = n.players.find(p => p.id === ui.eu.id), quem = e.p && n.players.find(p => p.id === e.p), T = n.turn, time = tr(NP.TIMES[e.t]);
   switch (e.k) {
     case 'join':
       som.toca('entra');
@@ -139,8 +151,8 @@ function acontece(e, n, novos) {
     case 'unbuzz': som.toca('badum'); narra('alarme', {}, voz.PALPITE); break;
     case 'heard': if (n.papel === 'fiscal') { som.toca('alerta'); som.vibra([40, 40, 40]); } break;
     case 'time': {
-      const q = T.log.filter(l => l.r === 'ok').length, d = { time: NP.TIMES[T.team], pontos: narrador.pontos(q) };
-      som.toca('gongo'); som.vibra(300); fx.aviso('Tempo!', 'tempo-acabou'); luz.clarao('#fff', 800, .9);
+      const q = T.log.filter(l => l.r === 'ok').length, d = { time: tr(NP.TIMES[T.team]), pontos: narrador.pontos(q) };
+      som.toca('gongo'); som.vibra(300); fx.aviso(tr('Tempo!'), 'tempo-acabou'); luz.clarao('#fff', 800, .9);
       logo(900, () => {
         som.toca(q ? q > 2 ? 'torcida' : 'palmas' : 'trombone');
         if (ui.narra) voz.narrador(narrador.frase(q ? 'tempo' : 'tempoZero', d) + (T.missed.length ? ' ' + narrador.frase('mosca') : ''));
@@ -176,7 +188,8 @@ let tAviso;
 function avisa(t, ms = 3200) { ui.aviso = t; pinta(); clearTimeout(tAviso); tAviso = ms && setTimeout(() => { ui.aviso = null; pinta(); }, ms); }
 
 /* ---------- entrar e sair de salas ---------- */
-const link = () => location.href.split(/[?#]/)[0] + '#' + ui.codigo;
+/* o convite leva a língua da sala: quem abre já cai nela, e a prévia no grupo sai nela também */
+const link = () => new URL(lingua.LINGUAS[lingua.atual].pasta + '#' + ui.codigo, location.href.split(/[?#]/)[0]).href;
 function minhaAba(cod) {
   if (ui.mesa) return 'aba' + par.get('i');
   const k = 'np:aba:' + cod, a = le(k, true) || novoId();
@@ -200,13 +213,13 @@ function pronta(s) {
   s.aoReagir = (id, e) => reagiu(e);
   s.aoStatus = () => {
     const semNet = s.rede && !s.rede.ligados, semDono = s.perdido;
-    if (semNet && s.v) avisa('Sem conexão. Tentando voltar...', 0);
-    else if (semDono) avisa('Esperando o dono da sala voltar...', 0);
+    if (semNet && s.v) avisa(tr('Sem conexão. Tentando voltar...'), 0);
+    else if (semDono) avisa(tr('Esperando o dono da sala voltar...'), 0);
     else if (ui.aviso?.endsWith('...')) avisa(null, 1);
   };
   s.aoSair = async m => {
     if (m === 'dup') { const c = ui.codigo; s.sai(); usaId(c, novoId()); return entra(c); }
-    sai(false); avisa(m === 'cheia' ? 'Essa sala está cheia.' : 'Você saiu da sala.');
+    sai(false); avisa(m === 'cheia' ? tr('Essa sala está cheia.') : tr('Você saiu da sala.'));
   };
 }
 async function rede(cod) {
@@ -217,17 +230,17 @@ async function comRede(fn) {
   if (ui.indo) return;
   ui.indo = true; pinta();
   try { await fn(); }
-  catch (e) { console.error(e); avisa(e.message === 'inseguro' ? 'O navegador só libera salas online em endereço https.' : 'Não deu pra conectar. Tenta de novo?'); }
+  catch (e) { console.error(e); avisa(e.message === 'inseguro' ? tr('O navegador só libera salas online em endereço https.') : tr('Não deu pra conectar. Tenta de novo?')); }
   ui.indo = false; pinta();
 }
-function firmaNome() { ui.eu.name = NP.texto.limpa(ui.eu.name, 14) || 'Fulano ' + (10 + Math.floor(Math.random() * 90)); if (!ui.mesa) guarda('np:eu', { name: ui.eu.name, av: ui.eu.av }); }
+function firmaNome() { ui.eu.name = NP.texto.limpa(ui.eu.name, 14) || tr('Fulano {n}', { n: 10 + Math.floor(Math.random() * 90) }); if (!ui.mesa) guarda('np:eu', { name: ui.eu.name, av: ui.eu.av }); }
 const cria = () => comRede(async () => {
   firmaNome();
   const cod = ui.mesa || Array.from(crypto.getRandomValues(new Uint8Array(5)), x => LETRAS[x % LETRAS.length]).join('');
   ui.codigo = cod; ui.solo = false; ui.eu.id = usaId(cod, novoId());
   const s = new Sala({ codigo: cod, eu: ui.eu, aba: minhaAba(cod), rede: await rede(cod) });
   pronta(s); marca();
-  s.cria();
+  s.cria(lingua.atual);
 });
 const entra = cod => comRede(async () => {
   firmaNome();
@@ -242,11 +255,11 @@ function solo() {
   firmaNome();
   ui.codigo = 'TREINO'; ui.solo = true; ui.eu.id = novoId();
   const s = new Sala({ codigo: 'TREINO', eu: ui.eu, rede: null });
-  pronta(s); s.cria(); s.age({ a: 'fill' });
+  pronta(s); s.cria(lingua.atual); s.age({ a: 'fill' });
 }
 function marca() {
-  if (ui.mesa) return;
-  history.replaceState(null, '', '#' + ui.codigo);
+  if (ui.mesa || ui.solo) return;
+  history.replaceState(null, '', '#' + ui.codigo + (lingua.atual === 'pt' ? '' : '-' + lingua.atual));
   try { ui.qr = NP.qr(link()); } catch { ui.qr = ''; }
 }
 function sai(avisar = true) {
@@ -274,7 +287,7 @@ function mic(liga) {
   if (!R || rec) return;
   voz.cala();
   const r = rec = new R();
-  r.lang = 'pt-BR'; r.continuous = true; r.interimResults = false;
+  r.lang = lingua.LINGUAS[lingua.atual].fala; r.continuous = true; r.interimResults = false;
   r.onresult = e => {
     for (let i = e.resultIndex; i < e.results.length; i++) {
       const t = e.results[i][0].transcript.trim();
@@ -283,7 +296,7 @@ function mic(liga) {
   };
   r.onerror = e => {
     if (e.error === 'no-speech' || e.error === 'aborted') return;
-    mic(false); avisa(e.error === 'not-allowed' ? 'O navegador não liberou o microfone.' : 'O microfone não funcionou aqui.');
+    mic(false); avisa(e.error === 'not-allowed' ? tr('O navegador não liberou o microfone.') : tr('O microfone não funcionou aqui.'));
   };
   r.onend = () => { if (rec === r && ui.mic) setTimeout(() => { try { if (rec === r) r.start(); } catch {} }, 250); };
   try { r.start(); ui.mic = true; } catch { rec = null; }
@@ -296,25 +309,26 @@ let ultRe = 0;
 const ACAO = {
   criar: cria, solo, entrar: () => entra(ui.convite), sair: () => sai(),
   semconvite: () => { ui.convite = null; },
+  lingua: d => { falaEm(d.l); guarda('np:lingua', d.l); },
   sorteia: () => { ui.eu.av = NP.sorteiaBoneco(); som.toca('boing'); salvaPerfil(); },
   cutuca: () => {
     som.toca('boing'); som.vibra(40); narra('cutuca');
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) $('.mascote')?.animate([{ transform: 'none' }, { transform: 'scale(1.1,.88) rotate(-3deg)' }, { transform: 'scale(.94,1.08) rotate(3deg)' }, { transform: 'scale(1.03,.98)' }, { transform: 'none' }], { duration: 480, easing: 'ease-out' });
     const r = $('.mascote')?.getBoundingClientRect(); if (r) fx.estrelada(r.left + r.width / 2, r.top + r.height * .4, 22, 8, ['#fff', '#ffc21a', '#8f7bff']);
   },
-  ouvevoz: () => { if (!som.pref.som) return avisa('Os efeitos sonoros estão desligados no menu.'); if (!voz.tem) return avisa('Este aparelho não tem voz em português.'); voz.boneco(narrador.frase('teste', { nome: ui.eu.name || 'eu' }), ui.eu.av, voz.SHOW); },
+  ouvevoz: () => { if (!som.pref.som) return avisa(tr('Os efeitos sonoros estão desligados no menu.')); if (!voz.tem) return avisa(tr('Este aparelho não tem voz em português.')); voz.boneco(narrador.frase('teste', { nome: ui.eu.name || 'eu' }), ui.eu.av, voz.SHOW); },
   peca: d => { const i = +d.i; ui.eu.av = ui.eu.av.map((x, k) => k === i ? (x + 1) % NP.LIMITES_BONECO[i] : x); som.toca('boing'); salvaPerfil(); },
   modal: d => { ui.modal = d.m; }, fecha: () => { ui.modal = null; },
   time: d => age({ a: 'team', t: d.t === '' ? null : +d.t }),
   bot: d => age({ a: 'bot', t: +d.t }), tira: d => age({ a: 'kick', p: d.p }),
   embaralha: () => age({ a: 'shuffle' }), completa: () => age({ a: 'fill' }), comeca: () => age({ a: 'start' }),
-  cfg: d => age({ a: 'cfg', k: d.c, v: JSON.parse(d.v) }),
-  baralho: d => { const c = v.cfg.cats, n = c.includes(d.b) ? c.filter(x => x !== d.b) : [...c, d.b]; n.length ? age({ a: 'cfg', k: 'cats', v: n }) : avisa('Deixa pelo menos um baralho.'); },
+  cfg: d => { const x = JSON.parse(d.v); if (d.c === 'lang' && !ui.mesa) guarda('np:lingua', x); age({ a: 'cfg', k: d.c, v: x }); },
+  baralho: d => { const c = v.cfg.cats, n = c.includes(d.b) ? c.filter(x => x !== d.b) : [...c, d.b]; n.length ? age({ a: 'cfg', k: 'cats', v: n }) : avisa(tr('Deixa pelo menos um baralho.')); },
   rasga: d => age({ a: 'rmCard', id: d.id }),
   convidar: async () => {
-    const url = link(), texto = `Bora jogar Não Pode! Sala ${ui.codigo}`;
-    if (navigator.share && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ title: 'Não Pode!', text: texto, url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
-    try { await navigator.clipboard.writeText(url); avisa('Link copiado! É só colar no grupo.'); } catch { ui.modal = 'qr'; pinta(); }
+    const url = link(), texto = tr('Bora jogar Não Pode! Sala {cod}', { cod: ui.codigo });
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ title: tr('Não Pode!'), text: texto, url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    try { await navigator.clipboard.writeText(url); avisa(tr('Link copiado! É só colar no grupo.')); } catch { ui.modal = 'qr'; pinta(); }
   },
   valendo: () => age({ a: 'begin' }), passa: () => age({ a: 'pass' }),
   acertou: () => v?.turn?.card && age({ a: 'ok', c: v.turn.card.id }),
@@ -351,11 +365,11 @@ document.addEventListener('input', e => {
 document.addEventListener('submit', e => {
   e.preventDefault();
   const f = e.target, q = f.dataset.f;
-  if (q === 'codigo') { const c = limpaCod(f.c.value); c.length === 5 ? entra(c) : avisa('O código tem 5 letras.'); }
+  if (q === 'codigo') { const c = limpaCod(f.c.value); c.length === 5 ? entra(c) : avisa(tr('O código tem 5 letras.')); }
   if (q === 'fala') { const t = f.t.value.trim(); if (t) { age(v.papel === 'fala' ? { a: 'clue', t, via: 'txt' } : { a: 'guess', t }); f.t.value = ''; } f.t.focus(); }
   if (q === 'carta') {
     const w = f.w.value.trim(), no = [...f.querySelectorAll('[name=n]')].map(x => x.value.trim()).filter(Boolean);
-    if (w && no.length >= Math.min(3, v.cfg.proib)) { age({ a: 'addCard', w, no }); f.reset(); f.w.focus(); som.toca('ok'); avisa('Carta no baralho!'); }
+    if (w && no.length >= Math.min(3, v.cfg.proib)) { age({ a: 'addCard', w, no }); f.reset(); f.w.focus(); som.toca('ok'); avisa(tr('Carta no baralho!')); }
   }
 });
 /* atalhos no computador */
@@ -379,8 +393,8 @@ addEventListener('pointermove', e => {
   p.style.transform = `translate(${dx / d * 24 * k}px,${dy / d * 22 * k}px)`;
 }, { passive: true });
 addEventListener('hashchange', () => {
-  const c = limpaCod(location.hash);
-  if (c.length === 5 && c !== ui.codigo && !ui.sala) { ui.convite = c; pinta(); }
+  const { cod, lingua: l } = lingua.doLink(location.hash), c = limpaCod(cod);
+  if (c.length === 5 && c !== ui.codigo && !ui.sala) { ui.convite = c; if (l) falaEm(l); pinta(); }
 });
 
 /* teclado virtual: encolhe o jogo pra caber no que sobrou da tela (o iPhone não faz isso sozinho) */
@@ -395,6 +409,7 @@ vv?.addEventListener('resize', altura); vv?.addEventListener('scroll', altura); 
 
 /* ---------- começo ---------- */
 altura();
+falaEm(chegou.lingua || le('np:lingua') || lingua.doAparelho(navigator.languages));
 fx.prepara();
 luz.aplica(); som.aoBater = luz.batida;
 if (par.has('mesa')) {

@@ -2,40 +2,52 @@
    Pra adivinhar de verdade, eles procuram em qual carta do baralho as palavras digitadas mais aparecem. */
 (() => {
 const NP = globalThis.NP = globalThis.NP || {};
-const { fortes, contem, norm, flagra } = NP.texto;
 const sorteia = a => a[Math.floor(Math.random() * a.length)];
 const entre = (a, b) => a + Math.random() * (b - a);
 
-const ESCORREGA = ['é aquilo de {x}, sabe?', 'tem a ver com {x}!', 'pensa em {x}... ops', 'lembra {x}, vai!', 'quase um {x}, entende?'];
-const DUVIDA = ['hmm... fala mais!', 'não faço ideia', 'dá outra dica!', 'tá difícil essa', 'é de comer?', 'é um bicho?', 'eu sabia essa...', 'repete, por favor?', 'tá na ponta da língua'];
+/* o que eles dizem em cada língua */
+const FALAS = {
+pt: {
+  escorrega: ['é aquilo de {x}, sabe?', 'tem a ver com {x}!', 'pensa em {x}... ops', 'lembra {x}, vai!', 'quase um {x}, entende?'],
+  duvida: ['hmm... fala mais!', 'não faço ideia', 'dá outra dica!', 'tá difícil essa', 'é de comer?', 'é um bicho?', 'eu sabia essa...', 'repete, por favor?', 'tá na ponta da língua'],
+  letra: l => `começa com a letra ${l}`, palavras: n => `são ${n} palavras`, letras: n => `tem ${n} letras`, final: x => `termina com ${x}`,
+  semDica: 'hmm... essa é difícil!'
+},
+en: {
+  escorrega: ['it\'s that {x} thing, you know?', 'it has to do with {x}!', 'think {x}... oops', 'remember {x}, come on!', 'kind of like {x}, get it?'],
+  duvida: ['hmm... tell me more!', 'I have no idea', 'give me another clue!', 'this one is tough', 'can you eat it?', 'is it an animal?', 'I used to know this...', 'say that again, please?', 'it\'s on the tip of my tongue'],
+  letra: l => `it starts with the letter ${l}`, palavras: n => `it's ${n} words`, letras: n => `it has ${n} letters`, final: x => `it ends with ${x}`,
+  semDica: 'hmm... this is a hard one!'
+}
+};
 
 /* saiu uma proibida e tem gente fiscalizando: os robôs ficam quietos esse tempo, pra dar pra ler e apertar o botão */
 const CHANCE_FLAGRA = 6000;
 
-let indice = null;
-const raiz = p => p.length > 5 ? p.slice(0, 5) : p;
-function montaIndice() {
-  const df = new Map();
-  const docs = NP.CARTAS.map(c => {
-    const s = new Set(fortes([c.w, ...c.no, ...c.dicas].join(' ')).map(raiz));
+const indices = {};
+const raizes = (lang, s) => { const { fortes, comeco } = NP.texto.em(lang); return fortes(s).map(comeco); };
+function montaIndice(lang) {
+  const df = new Map(), docs = new Map(), cartas = NP.CARTAS.filter(c => NP.BARALHOS[c.cat].lang === lang);
+  for (const c of cartas) {
+    const s = new Set(raizes(lang, [c.w, ...c.no, ...c.dicas].join(' ')));
     s.forEach(t => df.set(t, (df.get(t) || 0) + 1));
-    return s;
-  });
-  indice = { docs, idf: t => df.has(t) ? Math.log(NP.CARTAS.length / df.get(t)) : 0 };
+    docs.set(c.id, s);
+  }
+  return { cartas, docs, idf: t => df.has(t) ? Math.log(cartas.length / df.get(t)) : 0 };
 }
 
 /* melhor palpite pras dicas dadas; a carta certa ganha um empurrãozinho a cada palavra nova */
-function palpite(alvo, dicas, tentados, cats) {
-  if (!indice) montaIndice();
-  const termos = [...new Set(fortes(dicas.join(' ')).map(raiz))];
+function palpite(alvo, dicas, tentados, cats, lang = 'pt') {
+  const indice = indices[lang] ||= montaIndice(lang);
+  const termos = [...new Set(raizes(lang, dicas.join(' ')))];
   if (!termos.length) return null;
   let melhor = null, nota = 0;
-  NP.CARTAS.forEach((c, i) => {
-    if (c === alvo || !cats.includes(c.cat) || tentados.has(c.id)) return;
-    const n = termos.reduce((s, t) => s + (indice.docs[i].has(t) ? indice.idf(t) : 0), 0);
+  for (const c of indice.cartas) {
+    if (c === alvo || !cats.includes(c.cat) || tentados.has(c.id)) continue;
+    const n = termos.reduce((s, t) => s + (indice.docs.get(c.id).has(t) ? indice.idf(t) : 0), 0);
     if (n > nota) { nota = n; melhor = c; }
-  });
-  const doc = typeof alvo.id === 'number' ? indice.docs[alvo.id] : new Set(fortes(alvo.no.join(' ')).map(raiz));
+  }
+  const doc = indice.docs.get(alvo.id) || new Set(raizes(lang, alvo.no.join(' ')));
   const certa = termos.reduce((s, t) => s + 1.15 + (doc.has(t) ? 3 : 0), 0);
   if (certa >= 3.2 && certa >= nota * 0.8) return alvo.w;
   return melhor && nota > 3 ? melhor.w : null;
@@ -43,6 +55,7 @@ function palpite(alvo, dicas, tentados, cats) {
 
 class Robos {
   constructor(motor) { this.m = motor; this.zera(); }
+  get falas() { return FALAS[this.m.S.cfg.lang]; }
   zera() { this.chave = null; this.carta = null; this.fila = []; }
   depois(ms, fn) { this.fila.push({ at: this.m.agora() + ms, fn }); }
 
@@ -88,13 +101,13 @@ class Robos {
   }
 
   montaDicas(c) {
-    const letras = norm(c.w).replace(/ /g, '');
+    const { norm, flagra } = this.m.texto, F = this.falas, letras = norm(c.w).replace(/ /g, '');
     const extra = [
-      `começa com a letra ${letras[0].toUpperCase()}`,
-      c.w.includes(' ') ? `são ${c.w.split(' ').length} palavras` : `tem ${letras.length} letras`,
-      `termina com ${letras.slice(-2).toUpperCase()}`
+      F.letra(letras[0].toUpperCase()),
+      c.w.includes(' ') ? F.palavras(c.w.split(' ').length) : F.letras(letras.length),
+      F.final(letras.slice(-2).toUpperCase())
     ].filter(d => flagra(d, c) < 0); /* tem carta que proíbe "letra" ou "começar" */
-    if (!c.dicas.length && !extra.length) extra.push('hmm... essa é difícil!');
+    if (!c.dicas.length && !extra.length) extra.push(F.semDica);
     return [...c.dicas].sort(() => Math.random() - 0.5).concat(extra);
   }
 
@@ -104,7 +117,7 @@ class Robos {
     /* no fim do turno não escorrega: o tempo acabaria antes de alguém conseguir flagrar */
     if (!this.escorregou && n >= 1 && m.resta() > CHANCE_FLAGRA + 1000 && Math.random() < 0.2) {
       this.escorregou = true;
-      txt = sorteia(ESCORREGA).replace('{x}', sorteia(m.proibidas(alvo)).toLowerCase());
+      txt = sorteia(this.falas.escorrega).replace('{x}', sorteia(m.proibidas(alvo)).toLowerCase());
     } else txt = this.roteiro.shift();
     if (!txt) {
       if (T.skips > 0) return void m.act(g.id, { a: 'skip', c: T.card });
@@ -142,20 +155,21 @@ class Robos {
       const r = Math.random();
       txt = r < chance ? alvo.w : r < chance + 0.45 ? this.errado(S, alvo) : null;
       if (!txt) return;
-    } else txt = palpite(alvo, this.dadas, this.tentados, S.cfg.cats) || (++this.vazias % 2 ? sorteia(DUVIDA) : this.errado(S, alvo));
+    } else txt = palpite(alvo, this.dadas, this.tentados, S.cfg.cats, S.cfg.lang) || (++this.vazias % 2 ? sorteia(this.falas.duvida) : this.errado(S, alvo));
     this.depois(espera + entre(900, 2100), () => {
       if (S.phase !== 'play' || T.card !== carta) return;
-      const c = NP.CARTAS.find(x => x.w === txt); if (c) this.tentados.add(c.id);
+      const c = NP.CARTAS.find(x => x.w === txt && S.cfg.cats.includes(x.cat)); if (c) this.tentados.add(c.id);
       m.act(quem.id, { a: 'guess', t: txt.endsWith('?') || txt.endsWith('!') || txt.includes('...') ? txt : txt + sorteia(['?', '!', '']) });
     });
   }
 
   errado(S, alvo) {
-    const c = sorteia(NP.CARTAS.filter(c => c !== alvo && !this.tentados.has(c.id) && (c.cat === alvo.cat || !NP.BARALHOS[alvo.cat]) && !contem(c.w, alvo.w)));
-    return c ? c.w : sorteia(DUVIDA);
+    const c = sorteia(NP.CARTAS.filter(c => c !== alvo && !this.tentados.has(c.id) && (NP.BARALHOS[alvo.cat] ? c.cat === alvo.cat : S.cfg.cats.includes(c.cat)) && !this.m.texto.contem(c.w, alvo.w)));
+    return c ? c.w : sorteia(this.falas.duvida);
   }
 }
 
 NP.Robos = Robos;
 NP._palpite = palpite;
+NP._falasRobo = FALAS;
 })();

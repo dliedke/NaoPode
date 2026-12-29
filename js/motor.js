@@ -2,12 +2,17 @@
    Quem roda o motor é um dos aparelhos da sala (o "anfitrião"); os outros só mandam ações e recebem visões. */
 (() => {
 const NP = globalThis.NP = globalThis.NP || {};
-const { limpa, flagra, acertou } = NP.texto;
+const { limpa } = NP.texto;
 
 const TIMES = ['Tagarelas', 'Fofoqueiros'];
 const MAX_JOGADORES = 16, MAX_CARTAS_SALA = 80;
-const NOMES_ROBO = ['Robô Juca', 'Robô Zefa', 'Robô Tonho', 'Robô Cida', 'Robô Nando', 'Robô Dirce', 'Robô Beto', 'Robô Lurdes'];
+const NOMES_ROBO = {
+  pt: ['Robô Juca', 'Robô Zefa', 'Robô Tonho', 'Robô Cida', 'Robô Nando', 'Robô Dirce', 'Robô Beto', 'Robô Lurdes'],
+  en: ['Robot Gus', 'Robot Dot', 'Robot Hank', 'Robot Peg', 'Robot Walt', 'Robot Mabel', 'Robot Earl', 'Robot Trudy']
+};
+const ROBO = { pt: 'Robô ', en: 'Robot ' }, SEM_NOME = { pt: 'Sem nome', en: 'No name' };
 const OPCOES = {
+  lang: ['pt', 'en'],
   time: [30, 45, 60, 90, 120],
   turns: [1, 2, 3, 4, 6, 8],
   skips: [0, 1, 3, 5, 99],
@@ -15,7 +20,7 @@ const OPCOES = {
   foul: ['turn', 'card'],
   chat: [false, true]
 };
-const PADRAO = { time: 60, turns: 3, skips: 3, proib: 4, foul: 'turn', chat: false };
+const PADRAO = { lang: 'pt', time: 60, turns: 3, skips: 3, proib: 4, foul: 'turn', chat: false };
 const sorteia = a => a[Math.floor(Math.random() * a.length)];
 const lim = (n, a, b) => Math.max(a, Math.min(b, n));
 
@@ -28,11 +33,11 @@ class Motor {
     this.mudou = () => {};
   }
 
-  static novo(sala, dono, agora) {
+  static novo(sala, dono, agora, lang = PADRAO.lang) {
     const m = new Motor(null, agora);
     m.S = {
       e: 1, s: 0, room: sala, owner: dono, auth: dono, phase: 'lobby',
-      cfg: { ...PADRAO, cats: Object.keys(NP.BARALHOS) },
+      cfg: { ...PADRAO, lang, cats: NP.baralhosDe(lang) },
       players: [], score: [0, 0], turnNo: 0, first: 0, turn: null, used: [], custom: [], cn: 0, ev: [], en: 0, bn: 0
     };
     return m;
@@ -42,6 +47,8 @@ class Motor {
   p(id) { return this.S.players.find(p => p.id === id); }
   time(t) { return this.S.players.filter(p => p.team === t); }
   carta(id) { return typeof id === 'number' ? NP.CARTAS[id] : this.S.custom.find(c => c.id === id); }
+  /* cada língua tem seu jeito de reconhecer plural, parente e palpite certo */
+  get texto() { return NP.texto.em(this.S.cfg.lang); }
   /* a sala escolhe quantas proibidas valem em cada carta */
   proibidas(c) { return c.no.slice(0, this.S.cfg.proib); }
   dono(id) { return id === this.S.owner || !this.p(this.S.owner)?.on; }
@@ -193,7 +200,7 @@ const noTurno = (S, ...f) => f.includes(S.phase);
 const ACOES = {
   join(pid, a, S) {
     let p = this.p(pid);
-    const nome = limpa(a.name, 14) || 'Sem nome';
+    const nome = limpa(a.name, 14) || SEM_NOME[S.cfg.lang];
     if (p) { p.on = true; p.name = nome; if (avOk(a.av)) p.av = a.av; return; }
     if (S.players.length >= MAX_JOGADORES) return false;
     const n = [0, 1].map(t => this.time(t).length);
@@ -233,8 +240,11 @@ const ACOES = {
   },
   cfg(pid, a, S) {
     if (!this.dono(pid) || S.phase !== 'lobby') return false;
-    if (a.k === 'cats') {
-      const ok = (Array.isArray(a.v) ? a.v : []).filter(c => Object.hasOwn(NP.BARALHOS, c));
+    if (a.k === 'lang') {
+      if (!OPCOES.lang.includes(a.v) || a.v === S.cfg.lang) return false;
+      this.trocaLingua(a.v);
+    } else if (a.k === 'cats') {
+      const ok = (Array.isArray(a.v) ? a.v : []).filter(c => NP.baralhosDe(S.cfg.lang).includes(c));
       if (!ok.length) return false;
       S.cfg.cats = [...new Set(ok)];
     } else if (Object.hasOwn(OPCOES, a.k) && OPCOES[a.k].includes(a.v)) S.cfg[a.k] = a.v;
@@ -284,7 +294,7 @@ const ACOES = {
   clue(pid, a, S, T) {
     const t = limpa(a.t, 140);
     if (S.phase !== 'play' || pid !== T.giver || !t) return false;
-    const c = this.carta(T.card), no = this.proibidas(c), i = flagra(t, { w: c.w, no });
+    const c = this.carta(T.card), no = this.proibidas(c), i = this.texto.flagra(t, { w: c.w, no });
     if (this.chat || a.via === 'voz') this.fala(pid, a.via === 'voz' ? 'voz' : 'dica', t);
     if (i >= 0) {
       T.slip = { card: T.card, i, said: i === 5 ? c.w : no[i], at: this.agora() };
@@ -295,7 +305,7 @@ const ACOES = {
     const t = limpa(a.t, 60);
     if (S.phase !== 'play' || this.papel(pid) !== 'adivinha' || !t || !this.chat) return false;
     this.fala(pid, 'chute', t);
-    if (acertou(t, this.carta(T.card).w)) this.acerto(pid);
+    if (this.texto.acertou(t, this.carta(T.card).w)) this.acerto(pid);
   },
   buzz(pid, a, S, T) {
     if (S.phase !== 'play' || this.papel(pid) !== 'fiscal') return false;
@@ -369,10 +379,18 @@ Object.assign(Motor.prototype, {
     this.ev('ok', { w: i.w, p: por, t: T.team });
     this.compra();
   },
+  /* a sala inteira muda junto: baralhos pelos pares da outra língua e robôs com nome de lá */
+  trocaLingua(lang) {
+    const S = this.S, de = S.cfg.lang, antes = NP.baralhosDe(de), depois = NP.baralhosDe(lang);
+    S.cfg.lang = lang;
+    S.cfg.cats = S.cfg.cats.map(c => depois[antes.indexOf(c)]).filter(Boolean);
+    if (!S.cfg.cats.length) S.cfg.cats = depois;
+    for (const p of S.players) if (p.bot) p.name = NOMES_ROBO[lang][NOMES_ROBO[de].indexOf(p.name)] || p.name.replace(ROBO[de], ROBO[lang]);
+  },
   poeRobo(t) {
-    const S = this.S, livre = NOMES_ROBO.filter(n => !S.players.some(p => p.name === n));
+    const S = this.S, lang = S.cfg.lang, livre = NOMES_ROBO[lang].filter(n => !S.players.some(p => p.name === n));
     const k = S.bn++;
-    S.players.push({ id: 'bot' + k, name: livre[0] || 'Robô ' + k, av: [6, k % 6, k % 6, (k * 3 + 1) % 10, 7], team: t, bot: true, on: true, giv: 0, st: { ok: 0, hit: 0, buzz: 0, foul: 0 } });
+    S.players.push({ id: 'bot' + k, name: livre[0] || ROBO[lang] + k, av: [6, k % 6, k % 6, (k * 3 + 1) % 10, 7], team: t, bot: true, on: true, giv: 0, st: { ok: 0, hit: 0, buzz: 0, foul: 0 } });
     this.ev('join', { p: 'bot' + k });
   },
   tira(pid) {

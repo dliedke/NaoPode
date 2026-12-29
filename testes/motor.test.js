@@ -1,5 +1,5 @@
 /* node testes/motor.test.js — regras do jogo e robôs, com relógio de mentira */
-for (const f of ['cartas', 'texto', 'motor', 'robos']) require('../js/' + f + '.js');
+for (const f of ['cartas', 'cartas-en', 'texto', 'motor', 'robos']) require('../js/' + f + '.js');
 const { test } = require('node:test'), ok = require('node:assert');
 const { Motor, Robos, texto } = NP;
 
@@ -213,11 +213,14 @@ test('robôs jogam partidas inteiras sozinhos e os fiscais pegam os escorregões
 });
 
 test('dicas prontas dos robôs nunca usam palavra proibida da carta', () => {
-  const r = new Robos(sala());
-  for (const c of [...NP.CARTAS, { w: 'Alfabeto', no: ['letra', 'começar', 'terminar'], dicas: [] }]) {
-    const dicas = r.montaDicas(c);
-    ok.ok(dicas.length);
-    for (const d of dicas) ok.equal(texto.flagra(d, c), -1, `${c.w}: ${d}`);
+  const semPista = { pt: { w: 'Alfabeto', no: ['letra', 'começar', 'terminar'], dicas: [] }, en: { w: 'Alphabet', no: ['letter', 'start', 'end'], dicas: [] } };
+  for (const lang of ['pt', 'en']) {
+    const r = new Robos(sala({ lang }));
+    for (const c of [...NP.CARTAS.filter(c => NP.BARALHOS[c.cat].lang === lang), semPista[lang]]) {
+      const dicas = r.montaDicas(c);
+      ok.ok(dicas.length);
+      for (const d of dicas) ok.equal(texto.em(lang).flagra(d, c), -1, `${c.w}: ${d}`);
+    }
   }
 });
 
@@ -260,4 +263,77 @@ test('robô adivinha a partir de dicas de gente', () => {
   const p = NP._palpite(alvo, ['bicho comprido da savana', 'come lá no topo das árvores'], new Set(), cats);
   console.log('   palpite pra girafa:', p);
   ok.equal(NP._palpite(alvo, ['é'], new Set(), cats), null);
+});
+
+/* ---------- línguas ---------- */
+const langDe = c => NP.BARALHOS[c.cat].lang;
+
+test('o dono troca a língua e a sala inteira vai junto, com os baralhos em par', () => {
+  const m = sala();
+  m.act('a', { a: 'bot', t: 0 });
+  const [pt, en] = [NP.baralhosDe('pt'), NP.baralhosDe('en')], robo = () => m.S.players.find(p => p.bot).name;
+  ok.equal(m.visao('b').cfg.lang, 'pt');
+  ok.deepEqual(m.S.cfg.cats, pt);
+  m.act('a', { a: 'cfg', k: 'cats', v: [pt[1], pt[4]] });
+  ok.equal(m.act('b', { a: 'cfg', k: 'lang', v: 'en' }), false, 'só o dono troca');
+  ok.equal(m.act('a', { a: 'cfg', k: 'lang', v: 'xx' }), false);
+  ok.ok(m.act('a', { a: 'cfg', k: 'lang', v: 'en' }));
+  ok.equal(m.visao('b').cfg.lang, 'en');
+  ok.deepEqual(m.S.cfg.cats, [en[1], en[4]]);
+  ok.match(robo(), /^Robot /);
+  ok.equal(m.act('a', { a: 'cfg', k: 'cats', v: [pt[0]] }), false, 'baralho de outra língua não entra');
+  m.act('a', { a: 'cfg', k: 'lang', v: 'pt' });
+  ok.deepEqual(m.S.cfg.cats, [pt[1], pt[4]]);
+  ok.match(robo(), /^Robô /);
+});
+
+test('sala criada em inglês só sorteia carta em inglês; em português, só em português', () => {
+  for (const lang of ['pt', 'en']) {
+    let t = 1e6;
+    const m = Motor.novo('TESTE', 'a', () => t, lang);
+    for (const id of ['a', 'b', 'c', 'd']) m.act(id, { a: 'join', name: id });
+    m.S.cfg.skips = 99;
+    m.act('a', { a: 'start' }); m.act(m.S.turn.giver, { a: 'begin' }); t += 3300; m.tick();
+    for (let i = 0; i < 400; i++) { ok.equal(langDe(m.carta(m.S.turn.card)), lang); ok.ok(m.act(m.S.turn.giver, { a: 'skip', c: m.S.turn.card })); }
+  }
+});
+
+test('sala guardada antes de existir inglês volta em português', () => {
+  const m = sala();
+  const velha = JSON.parse(JSON.stringify(m.S)); delete velha.cfg.lang;
+  ok.equal(new Motor(velha).visao('a').cfg.lang, 'pt');
+});
+
+test('inglês: pega plural, passado e parente, mas não palavra que só parece', () => {
+  const en = texto.em('en'), sim = 'swimming swim,swam swim,bakery bake,sunny sun,mice mouse,flies fly,cheesy cheese,driver driving,cleaner cleaning,hopping hop,witches witch,cookies cookie,teacher taught';
+  for (const par of sim.split(',')) { const [a, b] = par.split(' '); ok.ok(en.contem(a, b), par); }
+  for (const par of 'corner corn,party part,shower show,caring car,hoping hop,plane plan,beer bee,store story,business bus'.split(',')) { const [a, b] = par.split(' '); ok.ok(!en.contem(a, b), par); }
+  ok.equal(en.flagra("it's what a baker makes", { w: 'Cake', no: ['bake', 'sweet'] }), 0);
+  ok.ok(en.acertou('is it a hot-dog?', 'Hot dog'));
+  ok.ok(en.acertou("valentines day", "Valentine's Day"));
+  ok.ok(en.acertou('kangeroo', 'Kangaroo'), 'erro de digitação passa');
+  ok.ok(!en.acertou('house', 'Horse'));
+});
+
+test('robôs jogam uma partida inteira em inglês, sem palavra em português', () => {
+  let t = 1e6;
+  const m = Motor.novo('TESTE', 'a', () => t, 'en'), r = new Robos(m);
+  m.act('a', { a: 'join', name: 'Ann' }); m.act('a', { a: 'fill' }); m.act('a', { a: 'cfg', k: 'turns', v: 4 }); m.act('a', { a: 'start' });
+  const ditas = [];
+  let visto = 0, turno = -1, acertos = 0;
+  for (let i = 0; i < 20000 && m.S.phase !== 'over'; i++) {
+    t += 200; m.tick(); r.tick();
+    const T = m.S.turn;
+    if (m.S.turnNo !== turno) { turno = m.S.turnNo; visto = 0; }
+    for (const f of T?.feed || []) if (f.n > visto) { visto = f.n; if (f.k === 'dica' || f.k === 'chute') ditas.push(f.t); if (f.k === 'ok') acertos++; }
+    if (m.S.phase === 'ready' && T.giver === 'a') m.act('a', { a: 'begin' });
+    if (m.S.phase === 'sum') m.act('a', { a: 'next', n: m.S.turnNo });
+  }
+  ok.equal(m.S.phase, 'over');
+  ok.ok(ditas.length > 40 && acertos > 3, `${ditas.length} falas, ${acertos} acertos`);
+  for (const d of ditas) ok.doesNotMatch(d, /[ãõç]|\b(letra|palavras|termina|tem|dica)\b/i);
+});
+
+test('conversa fiada de robô nunca vale como palpite certo', () => {
+  for (const lang of ['pt', 'en']) for (const f of NP._falasRobo[lang].duvida) for (const c of NP.CARTAS) if (langDe(c) === lang) ok.ok(!texto.em(lang).acertou(f, c.w), `${f} / ${c.w}`);
 });

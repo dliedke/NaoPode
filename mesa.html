@@ -25,15 +25,25 @@ iframe { display: block; width: 390px; height: 800px; border: 0; border-radius: 
 </style>
 </head>
 <body>
-<header><h1>Mesa de teste</h1><p>Cada celular é um jogador de verdade, na mesma sala. Comece pelo primeiro, que é o dono.</p>
-<button id="mais" type="button">+ celular</button><button id="menos" type="button">− celular</button><button id="zera" type="button">Recomeçar</button><a class="b" href="index.html">Voltar pro jogo</a></header>
+<header><h1 id="titulo"></h1><p id="explica"></p>
+<button id="mais" type="button"></button><button id="menos" type="button"></button><button id="zera" type="button"></button><a class="b" id="volta" href="index.html"></a></header>
 <div id="mesa"></div>
+<script src="js/lingua.js"></script>
 <script>
 {
 const NOMES = ['Ana', 'Beto', 'Caio', 'Duda', 'Elis', 'Fabio', 'Gabi', 'Hugo'];
-const PAPEL = { fala: 'dá as dicas', adivinha: 'adivinha', fiscal: 'fiscaliza', plateia: 'assiste', lobby: 'escolhendo time', ready: 'esperando a vez', count: 'preparar...', sum: 'vendo o resumo', over: 'fim de jogo' };
+const { lingua, tr } = NP;
+const papel = p => ({ fala: tr('dá as dicas'), adivinha: tr('adivinha'), fiscal: tr('fiscaliza'), plateia: tr('assiste'), lobby: tr('escolhendo time'), ready: tr('esperando a vez'), count: tr('preparar...'), sum: tr('vendo o resumo'), over: tr('fim de jogo') })[p] || '';
 const mesa = document.getElementById('mesa');
 let sala, n = 0;
+/* a mesa fala a língua da sala: o dono troca no celular dele e o resto acompanha */
+function falaEm(l) {
+  lingua.usa(l);
+  document.documentElement.lang = lingua.LINGUAS[lingua.atual].fala;
+  document.title = tr('Mesa de teste') + ' · ' + tr('Não Pode!');
+  for (const [id, txt] of Object.entries({ titulo: tr('Mesa de teste'), explica: tr('Cada celular é um jogador de verdade, na mesma sala. Comece pelo primeiro, que é o dono.'), mais: tr('+ celular'), menos: tr('− celular'), zera: tr('Recomeçar'), volta: tr('Voltar pro jogo') })) document.getElementById(id).textContent = txt;
+  for (const f of quadros()) f.title = tr('Celular de {nome}', { nome: NOMES[f.dataset.i] });
+}
 const quadros = () => [...document.querySelectorAll('iframe')];
 
 /* carteiro: o que um celular manda, todos os outros recebem */
@@ -41,8 +51,9 @@ addEventListener('message', e => {
   const de = quadros().find(f => f.contentWindow === e.source); if (!de) return;
   if (e.data?.np === 1) for (const f of quadros()) { if (f !== de) f.contentWindow.postMessage(e.data, '*'); }
   if (e.data?.np === 2) {
+    if (e.data.lang !== lingua.atual) falaEm(e.data.lang);
     const c = de.closest('figure').querySelector('figcaption'), b = document.createElement('b');
-    b.textContent = NOMES[de.dataset.i]; c.className = 't' + e.data.time; c.replaceChildren(b, ' ' + (PAPEL[e.data.papel] || ''));
+    b.textContent = NOMES[de.dataset.i]; c.className = 't' + e.data.time; c.replaceChildren(b, ' ' + papel(e.data.papel));
   }
 });
 function mede() {
@@ -53,13 +64,15 @@ function poe() {
   if (n >= NOMES.length) return;
   const i = n++, f = document.createElement('figure'), fr = document.createElement('iframe');
   const q = new URLSearchParams({ mesa: sala, nome: NOMES[i], i }); if (!i) q.set('dono', 1); else q.set('mudo', 1);
-  fr.src = 'index.html?' + q; fr.dataset.i = i; fr.title = 'Celular de ' + NOMES[i]; fr.allow = 'autoplay; microphone; clipboard-write';
+  fr.src = 'index.html?' + q; fr.dataset.i = i; fr.title = tr('Celular de {nome}', { nome: NOMES[i] }); fr.allow = 'autoplay; microphone; clipboard-write';
   f.innerHTML = '<figcaption><b>' + NOMES[i] + '</b></figcaption><div class="cel"></div>'; f.lastChild.append(fr); mesa.append(f); mede();
 }
 function tira() { if (n > 1) { n--; mesa.lastChild.remove(); } }
 function zera() { n = 0; mesa.replaceChildren(); sala = Array.from({ length: 5 }, () => 'ABCDEFGHJKLMNPRSTUVXZ'[Math.random() * 21 | 0]).join(''); for (let i = 0; i < 4; i++) poe(); }
 document.getElementById('mais').onclick = poe; document.getElementById('menos').onclick = tira; document.getElementById('zera').onclick = zera;
-addEventListener('resize', mede); zera();
+addEventListener('resize', mede);
+let guardada = null; try { guardada = JSON.parse(localStorage.getItem('np:lingua')); } catch {}
+falaEm(guardada || lingua.doAparelho(navigator.languages)); zera();
 }
 </script>
 </body>

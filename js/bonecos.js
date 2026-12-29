@@ -86,7 +86,7 @@ const I = {
 const icone = n => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
 
 /* o mascote da capa: boca lacrada com a fita que leva o nome do jogo */
-const mascote = () => `<svg class="mascote" viewBox="0 0 640 560" role="img" aria-label="Não Pode!">
+const mascote = () => `<svg class="mascote" viewBox="0 0 640 560" role="img" aria-label="${NP.tr('Não Pode!')}">
   <ellipse cx="330" cy="528" rx="200" ry="20" fill="#7d0a1c" opacity=".45"/>
   <g class="corpo">
     <path d="M322 26c152 0 254 88 254 218S474 462 322 462c-30 0-58-3-84-10L128 532l18-108C78 380 40 318 40 244 40 114 170 26 322 26Z" fill="#ffc21a" stroke="${T}" stroke-width="13" stroke-linejoin="round"/>
@@ -100,14 +100,14 @@ const mascote = () => `<svg class="mascote" viewBox="0 0 640 560" role="img" ari
   <g class="fita">
     <path d="M12 306l14 12-13 14 14 14-14 14 14 14-14 14 15 14L618 372l10-16-13-12 13-14-14-13 13-14-15-13 13-14-14-10Z" fill="${T}" transform="translate(5 9)" opacity=".3"/>
     <path d="M12 300l14 12-13 14 14 14-14 14 14 14-14 14 15 14L618 366l10-16-13-12 13-14-14-13 13-14-15-13 13-14-14-10Z" fill="#fff" stroke="${T}" stroke-width="8" stroke-linejoin="round"/>
-    <text x="320" y="371" text-anchor="middle" transform="rotate(-3.2 320 340)" font-family="'Lilita One',Impact,sans-serif" font-size="112" letter-spacing="1" fill="#ef2b41">NÃO PODE!</text>
+    <text x="320" y="371" text-anchor="middle" transform="rotate(-3.2 320 340)" font-family="'Lilita One',Impact,sans-serif" font-size="112" letter-spacing="${NP.lingua.atual === 'pt' ? 1 : 12}" ${NP.lingua.atual === 'pt' ? '' : 'textLength="500" lengthAdjust="spacingAndGlyphs"'} fill="#ef2b41">${NP.tr('NÃO PODE!')}</text>
   </g></svg>`;
 
 function qr(texto) {
   const q = qrcode(0, 'M'); q.addData(texto); q.make();
   const n = q.getModuleCount(); let d = '';
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x} ${y}h1v1h-1z`;
-  return `<svg class="qr" viewBox="-2 -2 ${n + 4} ${n + 4}" shape-rendering="crispEdges" role="img" aria-label="QR code da sala"><path d="M-2-2h${n + 4}v${n + 4}h-${n + 4}z" fill="#fff"/><path d="${d}" fill="${T}"/></svg>`;
+  return `<svg class="qr" viewBox="-2 -2 ${n + 4} ${n + 4}" shape-rendering="crispEdges" role="img" aria-label="${NP.tr('QR code da sala')}"><path d="M-2-2h${n + 4}v${n + 4}h-${n + 4}z" fill="#fff"/><path d="${d}" fill="${T}"/></svg>`;
 }
 
 Object.assign(NP, { boneco, sorteiaBoneco, icone, mascote, qr, LIMITES_BONECO: LIMITES });

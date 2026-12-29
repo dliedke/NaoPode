@@ -126,9 +126,9 @@ function contagem(ms = 3000) {
 function naoPode({ said, w, acusador, culpado, boneco }) {
   const d = solta(`<div class="raios"></div><div class="np-cena">
     <div class="np-boneco">${boneco}</div>
-    <div class="np-carimbo">NÃO PODE!</div>
+    <div class="np-carimbo">${NP.tr('NÃO PODE!')}</div>
     <p class="np-dita">“${esc(said)}”</p>
-    <p class="np-quem">${esc(acusador)} flagrou ${esc(culpado)} na carta ${esc(w)}</p></div>`, 'naopode', 3400);
+    <p class="np-quem">${esc(NP.tr('{a} flagrou {b} na carta {w}', { a: acusador, b: culpado, w }))}</p></div>`, 'naopode', 3400);
   d.onclick = () => d.remove();
   treme(true); NP.som.toca('buzina'); NP.som.vibra([180, 60, 380]);
 }
@@ -137,7 +137,7 @@ function naoPode({ said, w, acusador, culpado, boneco }) {
 let segredo = null;
 function suspense(ms, revela) {
   largaSuspense();
-  const d = solta('<i class="canhao"></i><i class="canhao"></i><i class="canhao"></i><b>E deu...</b>', 'suspense', ms + 400);
+  const d = solta('<i class="canhao"></i><i class="canhao"></i><i class="canhao"></i><b>' + NP.tr('E deu...') + '</b>', 'suspense', ms + 400);
   segredo = { d, t: setTimeout(() => { segredo = null; d.remove(); NP.luz.clarao('#fff', 900, 1); revela(); }, ms) };
 }
 function largaSuspense() { if (segredo) { clearTimeout(segredo.t); segredo.d.remove(); segredo = null; } }

@@ -1,4 +1,4 @@
-/* Baralho do Não Pode!
+/* Baralho do Não Pode! em português; o inglês fica em cartas-en.js.
    Uma carta por linha:  Palavra | cinco palavras proibidas | três dicas (usadas só pelos robôs)
    A ordem das proibidas importa, da mais forte pra mais fraca: o jogo mostra só as primeiras, conforme a regra da sala.
    Pra criar cartas novas, é só acrescentar linhas. `node testes/cartas.test.js` confere se nenhuma dica fala palavra proibida. */
@@ -310,16 +310,19 @@ Plantão|notícia,urgente,médico,Globo,noite|aquela musiquinha gela a espinha;q
 ` }
 };
 
-const cartas = [];
-for (const [cat, b] of Object.entries(BARALHOS))
-  b.cartas = b.cartas.trim().split('\n').map(l => {
-    const [w, no, dicas] = l.split('|');
-    const c = { id: cartas.length, w, no: no.split(','), dicas: dicas.split(';'), cat };
-    cartas.push(c);
-    return c.id;
-  });
-
 const NP = globalThis.NP = globalThis.NP || {};
-NP.BARALHOS = BARALHOS;
-NP.CARTAS = cartas;
+NP.BARALHOS = {}; NP.CARTAS = [];
+/* junta os baralhos de uma língua aos que já existem; o id da carta é a posição dela em NP.CARTAS */
+NP.poeBaralhos = (lang, novos) => {
+  for (const [cat, b] of Object.entries(novos)) {
+    NP.BARALHOS[cat] = b; b.lang = lang;
+    b.cartas = b.cartas.trim().split('\n').map(l => {
+      const [w, no, dicas] = l.split('|');
+      return NP.CARTAS.push({ id: NP.CARTAS.length, w, no: no.split(','), dicas: dicas.split(';'), cat }) - 1;
+    });
+  }
+};
+/* os baralhos de cada língua andam em par: trocar a língua da sala troca o 1º pelo 1º, o 2º pelo 2º... */
+NP.baralhosDe = lang => Object.keys(NP.BARALHOS).filter(k => NP.BARALHOS[k].lang === lang);
+NP.poeBaralhos('pt', BARALHOS);
 })();

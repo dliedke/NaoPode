@@ -6,10 +6,14 @@ const { som } = NP, synth = globalThis.speechSynthesis;
 const PALPITE = 1, DICA = 2, SHOW = 3;
 let vozes = [], doShow = null, fila = [], atual = null, vigia;
 
+const PIADA = /^(albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|organ|pipe organ|superstar|trinoids|whisper|wobble|zarvox)\b/i;
 function acha() {
   const lingua = v => String(v.lang).replace('_', '-').toLowerCase();
-  const pt = (synth?.getVoices() || []).filter(v => lingua(v).startsWith('pt')), br = pt.filter(v => lingua(v) === 'pt-br');
-  vozes = br.length ? br : pt;
+  const quero = NP.lingua.LINGUAS[NP.lingua.atual].fala.toLowerCase();
+  const tem = (synth?.getVoices() || []).filter(v => lingua(v).startsWith(quero.slice(0, 2)));
+  /* de preferência do país certo, e nunca as de brincadeira do Mac, que cantam ou cochicham e ninguém entende */
+  const boas = [v => lingua(v) === quero && !PIADA.test(v.name), v => !PIADA.test(v.name), () => true];
+  vozes = boas.map(f => tem.filter(f)).find(l => l.length) || [];
   doShow = vozes.find(v => /natural|premium|enhanced|aprimorad|google/i.test(v.name)) || vozes.find(v => v.default) || vozes[0];
 }
 if (synth) {
@@ -24,7 +28,7 @@ const limpaFala = t => String(t).replace(/\p{Extended_Pictographic}|\uFE0F/gu, '
 
 function fala(f) {
   f.txt = limpaFala(f.txt);
-  /* sem voz em português no aparelho, fica quieto */
+  /* sem voz da língua da sala no aparelho, fica quieto */
   if (!som.pref.som || som.mudo || !f.txt || !vozes.length) return;
   f.em = performance.now();
   if (f.peso >= DICA) fila = fila.filter(x => x.peso > f.peso);
@@ -55,7 +59,7 @@ function para() { if (atual) { atual = null; clearTimeout(vigia); synth?.cancel(
 function cala() { fila = []; para(); som.abaixa(false); }
 
 NP.voz = {
-  PALPITE, DICA, SHOW, cala, get tem() { return !!vozes.length; },
+  PALPITE, DICA, SHOW, cala, acha, get tem() { return !!vozes.length; },
   boneco: (txt, av, peso = DICA) => fala({ txt, av, peso }),
   narrador: (txt, peso = SHOW) => fala({ txt, peso })
 };

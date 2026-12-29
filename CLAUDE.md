@@ -1,6 +1,6 @@
 # Não Pode!
 
-Jogo de palavras proibidas em dois times, em português do Brasil. HTML, CSS e JavaScript puros: sem framework, sem npm e sem etapa de build. As regras pra quem joga e o papel de cada arquivo estão no `README.md`.
+Jogo de palavras proibidas em dois times, em português do Brasil e em inglês (onde se chama Nope!). HTML, CSS e JavaScript puros: sem framework, sem npm e sem etapa de build. As regras pra quem joga e o papel de cada arquivo estão no `README.md`.
 
 ## Fluxo de trabalho
 
@@ -11,7 +11,7 @@ Jogo de palavras proibidas em dois times, em português do Brasil. HTML, CSS e J
 
 ## Comandos
 
-- Testes: `node testes/cartas.test.js` e `node --test testes/motor.test.js testes/narrador.test.js`
+- Testes: `node testes/cartas.test.js` e `node --test testes/motor.test.js testes/narrador.test.js testes/lingua.test.js`
 - Rodar: abra `NaoPode.slnx` no Visual Studio 2026 e tecle F5, ou `dotnet run`. Sobe em http://localhost:5081. `mesa.html` mostra quatro jogadores na mesma tela.
 
 `NaoPode.csproj`, `Program.cs` e `Properties/` são só um servidor de arquivos para desenvolver (.NET 11). Nada do jogo depende deles.
@@ -19,7 +19,8 @@ Jogo de palavras proibidas em dois times, em português do Brasil. HTML, CSS e J
 ## Cuidados
 
 - Scripts clássicos, não módulos: cada arquivo pendura o que exporta em `globalThis.NP`, e a ordem das tags `<script>` no `index.html` é a ordem de dependência.
-- `cartas`, `texto`, `motor`, `robos` e `narrador` não tocam no DOM, porque os testes os carregam no Node.
+- **Tudo em duas línguas**: texto de tela passa por `tr('texto em português')` e ganha a tradução em `js/lingua.js`. Frase de narrador, fala de robô e baralho têm uma lista por língua. A língua é da sala (`cfg.lang`), e o convite a leva no link.
+- `lingua`, `cartas`, `cartas-en`, `texto`, `motor`, `robos` e `narrador` não tocam no DOM, porque os testes os carregam no Node.
 - `Motor.visao()` decide o que cada jogador recebe. Quem adivinha nunca pode receber a carta.
 - **Robôs jogam limpo**: quando sai uma proibida e há gente fiscalizando, eles ficam quietos por `CHANCE_FLAGRA` (`js/robos.js`), sem chutar, pular nem dar outra dica, para dar tempo de apertar o botão.
 - **Voz do jogo não atrapalha gente**: com o turno rolando só saem frases de `CURTAS` (`js/narrador.js`), e nada fala enquanto quem dá as dicas usa o microfone, senão a escuta ouve o próprio jogo e acusa proibida.

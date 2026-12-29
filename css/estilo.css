@@ -95,6 +95,10 @@ label { display: grid; gap: 4px; }
 .nota { padding: 10px 14px; border-radius: 12px; background: #efeaf6; font-size: 15px; }
 
 /* capa */
+.linguas { position: absolute; z-index: 2; top: calc(var(--st) + 10px); right: var(--sr); display: flex; padding: 3px; border: var(--linha); border-radius: 99px; background: #fff; color: var(--tinta); }
+.linguas button { min-width: 44px; min-height: 38px; padding: 4px 11px; border: 0; border-radius: 99px; background: none; font-size: 15px; font-weight: 800; }
+.linguas span { display: none; }
+.linguas [aria-pressed=true] { background: var(--tinta); color: #fff; }
 .capa { display: grid; grid-template-rows: auto 1fr; }
 .cartaz { position: relative; padding: calc(var(--st) + 18px) 20px 0; display: grid; justify-items: center; }
 .cutuca { display: grid; justify-items: center; width: 100%; padding: 0; border: 0; background: none; border-radius: 40px; }
@@ -106,7 +110,8 @@ label { display: grid; gap: 4px; }
 @keyframes cola { from { transform: scale(2.2) rotate(9deg); opacity: 0; } }
 .solta { position: absolute; padding: 6px 16px; border: var(--linha); border-radius: 22px 22px 22px 4px; background: #fff; font: 400 clamp(18px, 2.4vw, 30px)/1.2 "Lilita One", Impact, sans-serif; animation: boia 3.4s ease-in-out infinite alternate; }
 .solta s { text-decoration-color: var(--nao); text-decoration-thickness: 3px; }
-.s1 { left: 5%; top: 14%; rotate: -8deg; } .s2 { right: 6%; top: 9%; rotate: 7deg; animation-delay: -1.2s; } .s3 { right: 4%; bottom: 7%; rotate: -5deg; animation-delay: -2s; } .s4 { left: 5%; bottom: 3%; rotate: 5deg; background: var(--t1); animation-delay: -.6s; }
+.s1 { left: 5%; top: 14%; rotate: -8deg; } .s2 { right: 4%; top: 25%; rotate: 7deg; animation-delay: -1.2s; } .s3 { right: 4%; bottom: 7%; rotate: -5deg; animation-delay: -2s; } .s4 { left: 5%; bottom: 3%; rotate: 5deg; background: var(--t1); animation-delay: -.6s; }
+@media (max-height: 420px) { .s2 { display: none; } }
 @keyframes boia { to { transform: translateY(-10px); } }
 .entrada { align-self: end; display: grid; gap: 14px; align-content: start; width: 100%; max-width: 520px; margin: 6px auto 0; padding: 22px var(--sr) calc(var(--sb) + 14px) var(--sl); background: #fff; border: var(--linha); border-bottom: 0; border-radius: 28px 28px 0 0; }
 .chamada { font-size: 17px; line-height: 1.35; }
@@ -124,6 +129,7 @@ label { display: grid; gap: 4px; }
 .sozinho .b { font-size: 17px; padding-inline: 8px; }
 .entrada > .link { justify-self: center; }
 @media (min-width: 700px) and (min-height: 700px) { .mascote { width: min(100%, 580px, 52vh); } }
+@media (min-width: 700px) { .linguas button { font-size: 0; } .linguas span { display: inline; font-size: 15px; } }
 @media (min-width: 860px) {
   .capa .raios::before { left: 27%; top: 48%; }
   .capa { grid-template: 1fr / 1.15fr minmax(400px, .85fr); align-items: center; padding: 24px max(24px, calc(50vw - 620px)); gap: 40px; }

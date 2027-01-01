@@ -8,8 +8,11 @@ const singular = p => p.length < 4 ? p
   : p.replace(/(oes|aes)$/, 'ao').replace(/ns$/, 'm').replace(/([rz])es$/, '$1').replace(/([aeiou])is$/, '$1l').replace(/s$/, '');
 /* radical curto pra pegar parentes: "pescar" ~ "pescaria", "gelado" ~ "gelada" */
 const radical = p => singular(p).replace(/(ar|er|ir|or|a|e|o)$/, '');
+/* começam igual, mas não são parentes de "dente", "conta", "sobrar", "preço", "terça" e "costas" */
+const SOLTAS = new Set('dentro contra sobre precisa precisar preciso terceiro terceira costuma'.split(' '));
 function parente(dita, proibida) {
   if (dita === proibida || singular(dita) === singular(proibida)) return true;
+  if (SOLTAS.has(dita)) return false;
   const r = radical(proibida);
   return r.length >= 4 && dita.startsWith(r) && dita.length - r.length <= 4;
 }
@@ -24,7 +27,10 @@ const FORMAS = new Map(('eat:ate,eaten run:ran swim:swam,swum fly:flew,flown,fli
   'fall:fell,fallen forget:forgot,forgotten send:sent sit:sat stand:stood meet:met marry:married die:died,dying lie:lying tie:tying ' +
   'use:used,using,user ice:icy,iced ski:skis,skiing,skier wood:wooden gold:golden mouse:mice foot:feet tooth:teeth goose:geese child:children man:men ' +
   'woman:women knife:knives wife:wives leaf:leaves wolf:wolves loaf:loaves shelf:shelves thief:thieves life:lives scarf:scarves ' +
-  'calf:calves half:halves hoof:hooves elf:elves bus:buses gas:gases headache:headaches toothache:toothaches shoe:shoes toe:toes').split(' ')
+  'calf:calves half:halves hoof:hooves elf:elves bus:buses gas:gases headache:headaches toothache:toothaches shoe:shoes toe:toes ' +
+  'hunger:hungry anger:angry lazy:laziness,lazier,lazily happy:happiness,happily curiosity:curious bore:boredom friend:friendship patience:patient ' +
+  'courage:courageous allergy:allergic vaccine:vaccinate,vaccinated,vaccination procrastination:procrastinate,procrastinating,procrastinator ' +
+  'apology:apologize,apologizing applause:applaud,applauding insomnia:insomniac gymnast:gymnastics,gymnastic magnet:magnetic').split(' ')
   .flatMap(x => { const [b, fs] = x.split(':'); return fs.split(',').map(f => [f, b]); }));
 /* parecem derivadas ("corner" de "corn", "party" de "part"), mas são outra palavra */
 const INTEIRAS = new Set(('corner shower number letter butter better mother father brother flower tower power summer supper dinner winter ' +
@@ -35,9 +41,17 @@ const INTEIRAS = new Set(('corner shower number letter butter better mother fath
   'something anything everything darling party baby bunny penny army belly jelly fairy bully holy copy busy every body lady ruby county ' +
   'country city candy story pretty empty study ugly early only curry hurry carry sorry worry ferry berry cherry teddy kitty silly rally ' +
   'ally jury fury navy gravy ivy envy entry angry hungry duty forty sixty tiny pony family july bed red wicked hundred sacred forest ' +
-  'harvest interest contest honest request').split(' '));
+  'harvest interest contest honest request hunger anger being many any ready everest lottery sneaker barry billy homer hoody goody hooky hopper ' +
+  'polly inning marry eighty willy finish booty fanny poker cooky robby potter pottery clover coaster skinny vanish stranger patty selfy smoothy ' +
+  'movy tired').split(' '));
 const singularEn = p => FORMAS.get(p) || (p.length < 4 ? p
   : p.replace(/(ss|sh|ch|x|zz)es$/, '$1').replace(/([^h]o)es$/, '$1').replace(/([^sui])s$/, '$1').replace(/(..)ie$/, '$1y'));
+const PARADAS_EN = 'a an the of in on at to for from with without and or but is are was were be been it its this that these those there here he she they ' +
+  'we you i me my your his her our their them him us not no yes do does did dont can cant could will would have has had what who when ' +
+  'where which how why very so just like also then than too im youre thats theres hes shes maybe think thing something kind sort because if as by up ' +
+  'out about get got know really right okay ok';
+/* "Andy" não vem de "and", nem "Forrest" de "for" */
+const COMUNS_EN = new Set(PARADAS_EN.split(' '));
 /* de onde a palavra pode ter vindo: "swimmers" → swimmer, swim; "baking" → bake; "sunny" → sun */
 function basesEn(p, volta = 0) {
   p = singularEn(p);
@@ -49,7 +63,7 @@ function basesEn(p, volta = 0) {
     : dobro ? [b, b.slice(0, -1)]
     : /^[^aeiou]*[aeiou][^aeiouwxy]$/.test(b) ? [b + 'e'] /* quem perdeu o "e": "riding" é de "ride", não de "rid" */
     : [b, b + 'e'];
-  for (const x of vem) if (x.length > 2) for (const y of basesEn(x, volta + 1)) r.add(y);
+  for (const x of vem) if (x.length > 2 && !COMUNS_EN.has(x)) for (const y of basesEn(x, volta + 1)) r.add(y);
   return r;
 }
 function parenteEn(dita, proibida) {
@@ -70,10 +84,7 @@ const REGRAS = {
   en: {
     singular: singularEn, parente: parenteEn, arruma: s => s.replace(/['’]/g, ''),
     raiz: p => [...basesEn(p)].sort((a, b) => a.length - b.length)[0],
-    paradas: 'a an the of in on at to for from with without and or but is are was were be been it its this that these those there here he she they ' +
-      'we you i me my your his her our their them him us not no yes do does did dont can cant could will would have has had what who when ' +
-      'where which how why very so just like also then than too im youre thats theres hes shes maybe think thing something kind sort because if as by up ' +
-      'out about get got know really right okay ok'
+    paradas: PARADAS_EN
   }
 };
 

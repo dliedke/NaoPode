@@ -41,6 +41,18 @@ Quindim|coco,amarelo,ovo,doce,gema|brilha como se fosse de plástico;o corcunda 
 Leite condensado|lata,brigadeiro,doce,Moça,pudim|todo mundo já tomou direto do furinho;base de quase toda sobremesa brasileira;cozinha na pressão e fica marrom
 Azeitona|pizza,verde,caroço,azeite,preta|bolinha que se esconde na empada;metade da mesa tira e deixa no canto do prato;fica boiando no copinho do martini
 Marmita|almoço,trabalho,pote,comida,levar|esquenta no micro-ondas do escritório;tampa que vaza dentro da mochila;faz sete no domingo e congela
+Pudim|leite condensado,calda,furinho,forma,sobremesa|treme no prato quando chega na mesa;tem um vazio no meio e brilha de caramelo;a briga é se ele é melhor liso
+Acarajé|Bahia,baiana,dendê,feijão,camarão|quente ou frio? a pergunta é sobre a pimenta;bolinho aberto ao meio e recheado;sai de um tabuleiro com turbante e saia rodada ao lado
+Jabuticaba|fruta,preta,tronco,pé,árvore|bolinha escura que a gente estoura na boca;só dá no Brasil, dizem;exagerou nela, o intestino parou
+Abacaxi|coroa,fruta,espinho,suco,hortelã|problema difícil de resolver;o Bob Esponja mora num;tem que saber descascar
+Melancia|vermelha,semente,verão,verde,fruta|pesada pra trazer da feira;quem quer aparecer pendura uma no pescoço;a Magali engole uma inteira
+Banana|macaco,amarela,casca,fruta,cacho|no desenho todo mundo escorrega nela;vem em dúzia na feira;a nanica é grande, vai entender
+Cachorro-quente|salsicha,pão,molho,mostarda,purê|em São Paulo leva até batata palha e milho;lanche de festinha de criança;o nome late, mas não morde
+Batata frita|ketchup,hambúrguer,palito,óleo,sal|a do prato do amigo é sempre mais gostosa;esfriou, murchou, perdeu a graça;vem num saquinho vermelho com um M
+Cebola|chorar,cortar,camada,cheiro,tempero|o Shrek disse que é igual a ele;deixa o hálito perigoso;tem gente que cata uma por uma do prato
+Romeu e Julieta|goiabada,queijo,sobremesa,Shakespeare,casal|dois que se dão bem no mesmo prato;tragédia em Verona, delícia em Minas;uma fatia vermelha em cima de uma branca
+Cerveja|gelada,bar,álcool,lata,espuma|desce redondo;loira que não fala com ninguém;a culpada pela barriga do tio
+Sushi|peixe,japonês,arroz,cru,alga|no rodízio você jura que vai parar no décimo;a gente pega com dois pauzinhos;o verdinho do lado arde o nariz
 ` },
 bichos: { nome: 'Bicharada', cor: '#7bc950', cartas: `
 Capivara|roedor,rio,Curitiba,grande,parque|a mais tranquila da natureza, amiga de todo mundo;parece um porquinho-da-índia gigante;toma banho de lago na beira da marginal
@@ -79,6 +91,18 @@ Porco|lama,bacon,chiqueiro,palmeiras,rosa|três irmãos construíram casinhas e 
 Tatu|bola,buraco,casca,cavar,mascote|foi símbolo da Copa de 2014;vira uma esfera quando se assusta;é também aquilo que a criança tira do nariz
 Cobra|veneno,rastejar,serpente,Butantã,sibilo|ofereceu uma maçã pra Eva;vai fumar quando o impossível acontece;sogra maldosa ganha esse apelido
 Caranguejo|mangue,lado,pinça,praia,casca|dança lateral o dia inteiro;come quebrando com um martelinho em Fortaleza;é também o signo de câncer
+Leão|juba,rei,selva,rugir,savana|todo ano ele morde o seu salário;dorme vinte horas e a esposa é que caça;signo de quem adora aparecer
+Macaco|banana,galho,pular,árvore,zoológico|o Tarzan foi criado por um bando deles;imita tudo o que a gente faz;levanta o carro na troca de pneu
+Rato|queijo,gato,esgoto,ratoeira,camundongo|o Mickey é um, mas toma banho;em Paris um deles virou chefe de cozinha;o Jerry vive fugindo do Tom
+Coelho|Páscoa,orelha,cenoura,pular,toca|sai da cartola;o Sansão da Mônica;se multiplica rapidinho
+Baleia|mar,grande,esguicho,peixe,oceano|Jonas passou uns dias dentro de uma;a cachorrinha de Vidas Secas;pesa como trinta elefantes e ainda canta
+Avestruz|pescoço,ave,correr,ovo,enterrar|esconde a cabeça num buraco, dizem;pernuda que tem asa e não voa;omelete com um só dá pra doze pessoas
+Tamanduá|formiga,língua,bandeira,comprida,focinho|o abraço dele é traiçoeiro;não tem dente nenhum;o nariz parece um aspirador de pó
+Piranha|peixe,rio,dente,Amazônia,boi|em poucos minutos só sobra o esqueleto;também é um prendedor de cabelo;o caldo dela levanta até defunto
+Beija-flor|asa,néctar,bico,pequeno,jardim|para no ar feito helicóptero;escola de samba de Nilópolis;o coração dele dispara mil vezes por minuto
+Zebra|listra,preto e branco,cavalo,África,savana|resultado que ninguém esperava no futebol;parece que fugiu da cadeia;o Marty de Madagascar
+Vaga-lume|luz,piscar,noite,brilhar,inseto|coleção de livros que todo mundo leu na escola;leva uma lanterna no bumbum;criança prende no pote de vidro
+Dinossauro|extinto,meteoro,fóssil,Jurassic Park,réptil|o Barney é um, roxo e carinhoso;o mais famoso tem bracinho curto;os Flintstones tinham um de estimação
 ` },
 lugares: { nome: 'Lugares', cor: '#3aa7ff', cartas: `
 Praia|areia,mar,sol,biquíni,onda|a gente volta com grão até no ouvido;tem vendedor de mate e de canga;barraca fincada e cadeirinha dobrável
@@ -117,6 +141,18 @@ Acampamento|barraca,fogueira,mato,dormir,natureza|todo filme de terror adolescen
 Lotérica|Mega-Sena,aposta,boleto,fila,números|onde a gente compra esperança por cinco reais;paga conta de luz e sonha ficar rico;volante e canetinha amarrada
 Laje|telhado,sol,churrasco,concreto,casa|marquinha de fita feita lá em cima;bom lugar pra soltar pipa;puxadinho do segundo piso
 Ilha|água,deserta,náufrago,cercada,mar|levaria três coisas pra lá;Lost se passa numa;Fernando de Noronha é uma
+Hotel|quarto,hospedar,viagem,recepção,diária|todo mundo leva o sabonetinho embora;plaquinha de não perturbe na maçaneta;pãozinho do café escondido na bolsa
+Banco|dinheiro,conta,caixa,gerente,praça|a porta giratória trava bem na sua vez;senha P quarenta e dois, guichê três;o reserva assiste ao jogo sentado nele
+Castelo|rei,princesa,areia,torre,medieval|o Rá-Tim-Bum tinha um;a ponte desce e os cavaleiros entram;o Drácula mora num, na Transilvânia
+Feira|fruta,barraca,rua,pastel,verdura|olha a laranja, freguesa!;moça bonita não paga, mas também não leva;uma vez por semana ninguém estaciona na quadra
+Cartório|firma,carimbo,documento,casar,certidão|reconhece, autentica e cobra por folha;é lá que o bebê ganha nome oficial;você paga até pra respirar
+Posto de gasolina|carro,combustível,abastecer,tanque,frentista|completa, por favor;quer que dê uma olhada na água e no óleo?;esquenta de madrugada na loja de conveniência
+Metrô|trem,trilho,subterrâneo,estação,vagão|cuidado com o vão;às seis da tarde você entra sem precisar andar;tem linha azul, verde e vermelha
+Zoológico|bicho,animal,jaula,leão,visitar|favor não alimentar ninguém, diz a placa;passeio da escola que termina na frente do macaco;quatro pinguins fugiram de um em Nova York
+Delegacia|polícia,preso,crime,boletim,delegado|o escrivão digita com dois dedos;você vai lá quando levam seu celular;é pra onde o camburão volta
+Teatro|palco,peça,ator,plateia,cortina|quebre a perna!;desejar boa sorte lá dá azar;três sinais e a luz apaga
+Disney|Mickey,Orlando,parque,castelo,princesa|o sonho de quem faz quinze anos;o Pato Donald trabalha lá;fila de duas horas com orelhinha na cabeça
+Muralha da China|longa,parede,Ásia,tijolo,astronauta|dizem que dá pra ver da Lua, mas é lenda;foi feita pra ninguém entrar;a Mulan morava por perto
 ` },
 gente: { nome: 'Gente e profissões', cor: '#ff5fa2', cartas: `
 Sogra|mãe,marido,esposa,genro,nora|piada mais antiga do almoço de domingo;vem no pacote quando você casa;tem uma língua com esse nome na festinha, de soprar
@@ -155,6 +191,18 @@ Fofoqueiro|vida,contar,segredo,vizinha,língua|não sou de falar, mas...;Nelson 
 Cozinheiro|comida,chef,restaurante,avental,panela|Ratatouille queria ser um;prova da colher e bota mais sal;Jacquin grita tompero
 Médico|hospital,doente,remédio,jaleco,consulta|a letra ninguém entende;respira fundo e diz trinta e três;Drauzio Varella
 Sereia|mar,peixe,Ariel,cantar,rabo|metade de um, metade de outro;Iara é a versão brasileira;penteia o cabelão em cima da pedra
+Ladrão|roubar,polícia,preso,assalto,bandido|o olho mágico existe por causa dele;entra sem bater e sai com a televisão;grito de quem joga truco
+Pedreiro|obra,tijolo,cimento,parede,construir|termina semana que vem, diz ele há seis meses;almoça de marmita e assobia o dia todo;chega às sete com rádio, colher e prumo
+Porteiro|prédio,portaria,porta,interfone,condomínio|sabe de tudo e de todos, mas não viu nada;guarda sua encomenda atrás do balcão;bom dia, seu Severino!
+Carteiro|carta,correio,entregar,envelope,encomenda|o cachorro da rua tem uma rixa com ele;anda o dia inteiro de bolsa amarela;o Jaiminho queria evitar a fadiga
+Bruxa|vassoura,feitiço,caldeirão,verruga,maçã|a do 71 é a Dona Clotilde;oferece doce pra dois irmãos na floresta;31 de outubro é o dia dela
+Fantasma|assombrar,lençol,espírito,casa,morto|o Gasparzinho é camarada;atravessa a parede e faz buuu;a Ópera tem um que mora no porão
+Lobisomem|lua cheia,lobo,homem,transformar,uivar|sétimo filho, cuidado na sexta-feira;só cai com bala de prata;fica peludo uma vez por mês
+Ex-namorado|terminar,antigo,relacionamento,voltar,bloquear|manda um oi sumida às duas da manhã;ficou com o seu moletom preferido;nunca ligue pra ele depois da terceira taça
+Turista|viajar,foto,mala,mapa,conhecer|paga dez vezes mais caro no coco;sandália com meia e câmera no pescoço;abraça o Cristo Redentor de braços abertos
+Psicólogo|terapia,divã,mente,consulta,problema|e como você se sentiu com isso?;a hora dele tem cinquenta minutos;sempre acaba perguntando da sua mãe
+Advogado|juiz,processo,tribunal,lei,defender|doutor sem ser médico;protesto, excelência!;passou na prova da OAB
+Caminhoneiro|estrada,carga,caminhão,frete,rodovia|frase engraçada no para-choque;onde ele almoça a comida é boa e barata;Pedro e Bino eram dois
 ` },
 coisas: { nome: 'Coisas de casa', cor: '#ffb020', cartas: `
 Chinelo|Havaianas,pé,dedo,calçado,borracha|arma de longo alcance das mães;se ficar virado dá azar;arrebenta a tira e conserta com prego
@@ -193,6 +241,18 @@ Meia|pé,sapato,par,chulé,algodão|a máquina de lavar come uma de cada vez;com
 Tapete|chão,voar,Aladdin,pisar,limpar|a sujeira vai pra baixo dele;o vermelho é pras estrelas de Hollywood;na porta diz bem-vindo
 Vela|acender,aniversário,fogo,bolo,cera|quem sobra no encontro do casal segura uma;acabou a energia, cadê?;sopra e faz um pedido
 Cadeira|sentar,mesa,quatro pernas,encosto,madeira|a música para e falta uma;a de balanço é da vovó;o quarto usa uma pra empilhar roupa
+Liquidificador|bater,vitamina,suco,cozinha,lâmina|esqueceu a tampa, decorou o teto;ninguém ouve a novela quando ele liga;transforma mamão com leite em café da manhã
+Papel higiênico|banheiro,limpar,rolo,bunda,vaso|acabou bem na hora errada;folha dupla ou tripla?;sumiu do mercado em 2020
+Despertador|acordar,manhã,tocar,relógio,despertar|mais cinco minutinhos;o som mais odiado do mundo;apanha todo dia às seis
+Sabonete|banho,lavar,espuma,mão,limpo|escorrega e some no box;vira uma lasquinha que ninguém joga fora;o de hotel é miniatura
+Escada|subir,degrau,descer,andar,elevador|passar embaixo dá azar;a do prédio só tem movimento quando falta luz;no shopping tem uma que se mexe sozinha
+Máquina de lavar|roupa,sabão,centrifugar,suja,tanque|come um pé de meia por semana;dança pela área de serviço;uma blusa vermelha nela e tudo sai rosa
+Fone de ouvido|música,escutar,orelha,som,fio|sai do bolso sempre com um nó;um dos lados para de funcionar primeiro;no ônibus avisa que você não quer papo
+Fósforo|fogo,acender,caixinha,palito,riscar|a menina do conto vendia na neve;cabeça vermelha que só esquenta uma vez;tem que soprar antes de chegar no dedo
+Campainha|tocar,porta,visita,botão,casa|o moleque aperta e sai correndo;ding dong!;o cachorro fica louco quando ouve
+Air fryer|fritar,óleo,batata,elétrica,cozinha|a sogra ganhou uma e agora faz tudo nela;até bolo e ovo cozido o povo inventa de pôr;gaveta quente que apita
+Caneta|escrever,azul,tinta,tampa,papel|quem empresta nunca vê de novo;Manoel Gomes ficou famoso por causa dela;no futebol é a bola entre as pernas
+Furadeira|buraco,parede,broca,barulho,furar|o vizinho só usa no domingo às oito;acertou o cano, virou chafariz;sem ela o quadro fica no chão
 ` },
 brasil: { nome: 'Brasilzão', cor: '#17b978', cartas: `
 Carnaval|samba,fevereiro,fantasia,bloco,desfile|o país só começa a funcionar depois dele;glitter até a Páscoa;quarta-feira de cinzas encerra
@@ -231,6 +291,18 @@ Vuvuzela|corneta,Copa,barulho,África do Sul,torcida|parecia um enxame de abelha
 Rolezinho|passear,shopping,sair,jovem,amigos|vamos dar um?;dar uma volta, mas das pequenininhas;depois da aula com a galera
 Orelhão|telefone,ficha,rua,ligar,cartão|concha azul ou laranja na calçada;o avô do smartphone;a criançada passava trote a cobrar
 Saudade|falta,sentir,longe,tradução,palavra|dizem que só existe em português;chega de..., cantou João Gilberto;aperta o peito quando alguém vai embora
+Pelé|rei,Santos,futebol,camisa dez,gol|mais de mil na conta dele, e comemorava com um soco no ar;Edson pros íntimos;três Copas no currículo
+Lampião|cangaço,Maria Bonita,sertão,Nordeste,bando|chapéu de couro enfeitado com estrela;Virgulino pra família;a volante correu atrás dele por vinte anos
+Kombi|carro,Volkswagen,feira,perua,transportar|saiu de linha em 2013 e teve gente chorando;cabe a família, o som e a bagagem;a voz da pamonha fresquinha sai de dentro dela
+Enem|prova,redação,vestibular,estudar,faculdade|todo ano alguém chora no portão fechado;leve caneta preta de tubo transparente;noventa questões num domingo e mais noventa no outro
+Vaquinha|dinheiro,juntar,vaca,arrecadar,ajudar|cada um põe um pouco pro presente da chefe;sempre tem um que diz que acerta depois;no site, a barrinha vai enchendo até a meta
+Auto da Compadecida|João Grilo,Chicó,filme,Suassuna,cangaceiro|não sei, só sei que foi assim;Fernanda Montenegro fez Nossa Senhora;o enterro da cachorra foi em latim
+Berimbau|capoeira,arco,corda,cabaça,instrumento|a roda só começa com ele;uma moeda, um arame e uma vareta;o turista compra em Salvador e nunca aprende
+Mula sem cabeça|folclore,fogo,padre,lenda,cavalo|galopa com labaredas no pescoço;como ela relincha é um mistério;a moça pagou caro pelo namoro errado
+Pantanal|Mato Grosso,novela,onça,alagado,jacaré|a Juma virava bicho lá;metade do ano é terra, metade é água;o Velho do Rio mora por ali
+CPF|documento,número,identidade,receita,cadastro|na nota?;onze dígitos que você sabe de cor;se for cancelado, na gíria, já era
+Xuxa|baixinhos,rainha,loira,paquita,apresentadora|descia de uma nave toda manhã;ilariê!;beijinho, beijinho, tchau, tchau
+Roberto Carlos|cantor,rei,Natal,azul,emoções|todo fim de ano tem especial dele;joga rosa pra plateia e não usa marrom;calhambeque, bi-bi
 ` },
 tela: { nome: 'Telas e telinhas', cor: '#8b6cff', cartas: `
 Harry Potter|bruxo,Hogwarts,varinha,cicatriz,Voldemort|pega o trem na plataforma nove três quartos;óculos redondos e uma coruja branca;dormia no armário embaixo da escada
@@ -269,6 +341,18 @@ Friends|amigos,Nova York,série,Rachel,café|we were on a break!;sofá laranja n
 Lego|montar,peça,brinquedo,bloco,colorido|pisar descalço dói mais que parto;bonequinho amarelo com mão de gancho;vem da Dinamarca e encaixa
 Mario|encanador,bigode,Luigi,cogumelo,princesa|it's-a me!;a moça está sempre em outro castelo;entra pelo cano e pula em tartaruga
 Indiana Jones|chicote,chapéu,arqueólogo,Harrison Ford,aventura|corre de uma bola de pedra gigante;odeia cobras;aquilo pertence a um museu!
+Os Simpsons|Homer,Bart,amarelo,Springfield,desenho|previram tudo, até presidente;d'oh!;a bebê nunca cresce e a mãe tem um cabelão azul
+Toy Story|brinquedo,Woody,Buzz,boneco,Pixar|ao infinito e além!;amigo, estou aqui;o Andy foi pra faculdade e o cinema inteiro chorou
+Procurando Nemo|peixe,palhaço,Dory,mar,pai|continue a nadar;P. Sherman, 42, Wallaby Way, Sydney;tem uma nadadeira menor que a outra
+Tropa de Elite|BOPE,capitão Nascimento,polícia,caveira,Wagner Moura|pede pra sair!;nunca serão;o zero dois não aguentou o treinamento
+La Casa de Papel|assalto,Professor,Netflix,máscara,Tóquio|cada um tem nome de cidade;macacão vermelho e cara de Salvador Dalí;bella ciao, ciao, ciao
+Minecraft|bloco,jogo,construir,quadrado,cubo|o vilão verde chega de mansinho e explode;de dia você junta madeira, de noite foge de zumbi;até o sol lá tem quina
+Áudio longo|WhatsApp,mensagem,minutos,ouvir,acelerar|era só escrever, mas virou podcast;você põe em velocidade dois;a tia tosse, respira e conta a vida toda
+Fake news|mentira,notícia,falsa,espalhar,verdade|encaminhada com frequência;o tio manda no grupo sem conferir;limão com bicarbonato cura tudo, diz o post
+Cinderela|sapatinho,cristal,meia-noite,abóbora,madrasta|os ratinhos costuraram o vestido dela;tem hora marcada pra voltar do baile;o príncipe foi de casa em casa com um calçado na mão
+Pinóquio|nariz,mentira,madeira,boneco,Gepeto|o Grilo Falante vive dando conselho pra ele;queria ser menino de verdade;foi parar na barriga de uma baleia
+Scooby-Doo|cachorro,Salsicha,mistério,van,fantasma|o vilão era sempre o dono do parque;faz qualquer coisa por um biscoito;e teria conseguido, se não fossem esses garotos enxeridos
+Matrix|Neo,pílula,Keanu Reeves,código,realidade|a vermelha ou a azul?;desviou das balas em câmera lenta;sobretudo preto e óculos escuros
 ` },
 role: { nome: 'Rolês e situações', cor: '#00b8d4', cartas: `
 Ressaca|bebida,cabeça,dia seguinte,álcool,cerveja|nunca mais eu faço isso, jura no domingo;água, dipirona e arrependimento;o mar também tem uma, bem brava
@@ -307,6 +391,218 @@ Barraco|briga,confusão,gritar,casa,discussão|Casos de Família vivia disso;a v
 Loteria|ganhar,dinheiro,números,Mega-Sena,sorte|se eu acertar, sumo do mapa;a da Virada para o país;mais fácil um raio cair em você duas vezes
 Ano-Novo|branco,Réveillon,fogos,dezembro,champanhe|pula sete ondinhas;dez, nove, oito, sete...;lentilha e promessa que dura uma semana
 Plantão|notícia,urgente,médico,Globo,noite|aquela musiquinha gela a espinha;quem morreu?;doze por trinta e seis
+Casamento|noiva,casar,igreja,aliança,padrinho|fale agora ou cale-se para sempre;na alegria e na tristeza;a tia se joga no chão pra pegar o buquê
+Férias|descansar,viajar,trabalho,julho,praia|a resposta automática do e-mail avisa;trinta dias que parecem três;dá uma tristeza quando acabam
+Insônia|dormir,sono,noite,acordado,carneirinho|três da manhã e você pensando numa conversa de 2014;o teto vira cinema;amanhã você vai ser um zumbi
+Pneu furado|carro,estepe,trocar,borracheiro,macaco|acontece sempre na chuva e de roupa boa;prego na estrada;desculpa clássica de quem chega atrasado
+Black Friday|promoção,desconto,novembro,compras,loja|tudo pela metade do dobro;televisão disputada no tapa;o site cai à meia-noite
+Sexta-feira 13|azar,Jason,gato preto,superstição,agosto|máscara de hóquei e facão;não passe embaixo da escada;tem gente que nem sai de casa
+Primeiro dia de aula|escola,professor,volta,fevereiro,mochila|a criança chora e a mãe chora mais;caderno novo com letra caprichada;ninguém sabe onde sentar
+Apagão|luz,energia,escuro,vela,elétrica|a rua inteira comemora quando passa;o sorvete derrete no freezer;a família descobre que sabe conversar
+Friendzone|amigo,namorar,gostar,apaixonado,crush|te vejo como um irmão;carrega as sacolas dela e ouve falar de outro cara;zona de onde ninguém sai
+Rodízio|pizza,churrascaria,comer,carne,à vontade|plaquinha verde, plaquinha vermelha;você desabotoa a calça antes da sobremesa;em São Paulo depende do final da placa
+Pagar mico|vergonha,passar,macaco,ridículo,público|cantou alto bem na hora que a música parou;acenou de volta, mas não era com você;chamou a professora de mãe
+Chá de bebê|grávida,fralda,presente,nascer,mãe|brincadeira com papinha e olho vendado;bandeirinha rosa ou azul e lembrancinha;as tias adivinham o tamanho da barriga
+` },
+natureza: { nome: 'Natureza e ciência', cor: '#3f9b4f', cartas: `
+Arco-íris|cores,chuva,sol,céu,sete|pote de ouro no final;o unicórnio adora;aparece quando o tempo não sabe se chora ou se ri
+Furacão|vento,tempestade,destruir,Katrina,forte|sempre ganha nome de gente;tem olho, mas não enxerga;apelido do Athletico Paranaense
+Vulcão|lava,erupção,montanha,quente,Pompeia|feira de ciências com vinagre e bicarbonato;o Havaí tem vários;acordou de mau humor e cancelou os voos da Europa
+Terremoto|tremer,chão,Richter,Japão,abalo|o lustre começa a balançar sozinho;se esconda embaixo da mesa;apelido de criança que bagunça a casa toda
+Raio|trovão,tempestade,elétrico,cair,céu|dizem que nunca repete o mesmo lugar;o Flash levou um e saiu correndo;não fique embaixo da árvore
+Neve|frio,branca,inverno,boneco,gelo|Gramado lota quando ela está na previsão;a princesa dos sete anões tem esse sobrenome;os gringos esquiam nela
+Chuva|água,molhar,nuvem,pingo,tempestade|São Pedro abriu a torneira;o cabelo escovado tem pavor;faz a roupa do varal dormir na sala
+Vento|soprar,ventilador,brisa,forte,pipa|despenteia e leva o guarda-sol embora;o casal do filme antigo perdeu tudo pra ele no título;bate a porta do quarto e assusta todo mundo
+Sol|quente,lua,amarelo,praia,calor|quem olha direto se arrepende;no desenho de criança ele mora no canto da folha;a Terra gira em volta e ele nem liga
+Estrela cadente|pedido,céu,noite,desejo,meteoro|fecha o olho e não conta pra ninguém;dura um segundo e o distraído nunca vê;pedra pegando fogo que virou coisa romântica
+Eclipse|sol,lua,escurecer,sombra,cobrir|precisa de óculos especial pra olhar;um se mete na frente do outro;Bonnie Tyler cantou um que era do coração
+Cachoeira|água,queda,rio,banho,pedra|trilha, repelente e lá no fim o prêmio;gelada até no verão;tem sempre um doido que pula lá de cima
+Montanha|subir,alta,pico,escalar,Everest|a russa fica no parque;se Maomé não vai até ela...;vista linda, e o ouvido entope no caminho
+Onda|mar,surfista,praia,quebrar,água|leva o castelinho e o chinelo;a torcida faz uma com os braços;tirar uma é zoar com alguém
+Caverna|escura,morcego,pré-história,pedra,Batman|o Platão tinha um mito sobre ela;no desenho do Mestre dos Magos, vem junto com o dragão;o primeiro apartamento da humanidade
+Iceberg|Titanic,gelo,navio,ponta,mar|a gente só vê dez por cento;acabou com o romance do Jack e da Rose;tipo de alface, olha só
+Cacto|espinho,deserto,verde,planta,seco|ideal pra quem esquece de regar;no desenho do Papa-Léguas tem um em cada curva;abraço dele ninguém quer
+Girassol|flor,amarela,sol,semente,Van Gogh|vira o rosto pra acompanhar a luz;o papagaio adora o que ele dá;parece que está sempre de bom humor
+Grama|verde,jardim,cortar,campo,capim|a do vizinho é sempre mais bonita;não pise!;mil fazem um quilo
+Samambaia|planta,verde,vaso,pendurar,folha|a avó tem uma na varanda desde 1982;despenca do xaxim feito cabelo;enfeite clássico de sala de tia
+Cogumelo|fungo,Mario,champignon,estrogonofe,venenoso|a Alice deu uma mordida e cresceu;nasce depois da chuva no pé da árvore;os Smurfs moram num
+Bambu|panda,verde,comprido,China,vara|enverga, mas não quebra;andaime no Oriente é feito disso;cerca, flauta e cortina saem dele
+Primavera|flor,estação,setembro,verão,jardim|a abelha faz hora extra;Tim Maia trazia uma rosa pra te dar por causa dela;vem logo depois do frio
+Inverno|frio,estação,casaco,verão,junho|o urso dorme ele todinho;no Sul tem geada, no Norte ninguém percebeu;época de sopa, cobertor e nariz escorrendo
+Gravidade|Newton,maçã,cair,Terra,chão|por causa dela o pão sempre vira com a manteiga pra baixo;o astronauta flutua porque não sente;puxa todo mundo e ninguém vê
+Ímã|geladeira,atrair,metal,polo,grudar|telefone da pizzaria preso na cozinha;os opostos se juntam;o Magneto nasceu com esse poder
+DNA|genética,pai,teste,sangue,cromossomo|o Ratinho abria o envelope ao vivo;escada torcida que a gente herda;um fio de cabelo entrega o criminoso
+Buraco negro|espaço,galáxia,estrela,engolir,Einstein|nem a luz escapa dele;Stephen Hawking estudou a vida toda;é pra lá que vão as tampas dos potes
+Marte|planeta,vermelho,espaço,foguete,verde|Matt Damon plantou batata lá;o Elon Musk quer se mudar;os homenzinhos de antena viriam dali
+Saturno|anel,planeta,espaço,Júpiter,galáxia|o mais chique do sistema solar;o retorno dele acontece lá pelos 29 anos;usa bambolê faz bilhões de anos
+Foguete|espaço,lançar,NASA,astronauta,Lua|dez, nove, oito, sete...;não tem ré;rabo de fogo e nariz pra cima
+Telescópio|estrela,céu,olhar,longe,lente|Galileu apontou um pra Júpiter;o Hubble mora lá em cima;o vizinho tem um e jura que é pra astronomia
+Microscópio|pequeno,lente,laboratório,aumentar,biologia|mostra quem está morando na sua esponja;a mosca vista nele parece um monstro;o cientista encosta o olho e gira um botãozinho
+Diamante|pedra,anel,joia,brilhante,caro|o melhor amigo das mulheres, cantava a Marilyn;era carvão e teve paciência;corta até vidro
+Ouro|medalha,amarelo,dourado,aliança,prata|nem tudo que reluz é;Serra Pelada virou formigueiro por causa dele;tudo que o rei Midas encostava virava isso
+Petróleo|gasolina,preto,óleo,Petrobras,poço|cavou o quintal, achou, ficou rico;o xeique agradece todo dia;era dinossauro, virou saco plástico
+Vacina|injeção,agulha,doença,gotinha,gripe|carteirinha cheia de carimbo desde bebê;uma picadinha e depois um pirulito;o braço dói hoje pra você não sofrer amanhã
+Bactéria|micróbio,doença,lavar,antibiótico,germe|caiu no chão, em cinco segundos ela já subiu;o iogurte tem das boazinhas;mora aos milhões no seu celular
+Termômetro|febre,temperatura,grau,quente,medir|a mãe põe embaixo do braço e manda ficar quieto;criança esperta encosta na lâmpada pra faltar na escola;o da rua nunca acerta
+Einstein|gênio,relatividade,cientista,cabelo,física|mostrou a língua na foto mais famosa;E igual a eme cê ao quadrado;dizem que foi mal na escola, mas é lenda
+Oxigênio|ar,respirar,pulmão,planta,gás|as máscaras cairão automaticamente;sem ele o mergulhador sobe correndo;dois hidrogênios e um dele dão água
+Areia movediça|afundar,deserto,preso,filme,praia|quanto mais se mexe, pior;todo desenho antigo tinha uma, mas ninguém nunca viu de verdade;jogue um cipó, rápido!
+Neblina|estrada,névoa,farol,enxergar,branca|Londres é famosa por ela;baixou, e o avião não pousa;capricha em qualquer cena de terror
+Sombra|sol,árvore,escura,luz,praia|o Peter Pan perdeu a dele;todo mundo quer com água fresca;também vai na pálpebra antes da balada
+Eco|repetir,voz,montanha,grito,caverna|responde sempre a mesma coisa que você disse;sala sem móvel tem bastante;oi... oi... oi...
+Gelo|frio,água,congelar,copo,derreter|no fast-food vem mais dele do que refrigerante;põe na batida do joelho;pinguim patina em cima
+Reciclagem|lixo,reciclar,plástico,papel,separar|latinha no cesto amarelo, vidro no verde;uma coisa velha ganha vida nova;três setinhas correndo em círculo
+Extraterrestre|alienígena,nave,ET,disco voador,planeta|Varginha jura que viu um;cabeçudo, de olho grande e pele verde;levem-me ao seu líder
+` },
+jogos: { nome: 'Bola, jogo e música', cor: '#e8505b', cartas: `
+Basquete|cesta,bola,NBA,quicar,enterrar|Michael Jordan e LeBron;nosso Oscar não ganhou estatueta, mas era Mão Santa;cinco gigantes de regata
+Vôlei|rede,bola,saque,cortada,praia|o Bernardinho grita na beira da quadra;manchete e levantamento;aquilo ali não pode cair no chão
+Natação|nadar,piscina,touca,borboleta,Cesar Cielo|a criança aprende com boia de braço;Michael Phelps ganhou até cansar;crawl, costas e peito
+Judô|quimono,faixa,luta,tatame,Japão|o objetivo é jogar o outro de costas;ippon!;dá medalha pro Brasil em toda Olimpíada
+Boxe|luva,ringue,soco,luta,nocaute|o Rocky subiu a escadaria por causa dele;Mike Tyson arrancou um pedaço de orelha;toca o sino e cada um vai pro seu canto
+Surfe|onda,prancha,mar,praia,Medina|parafina e roupa de borracha;aloha, brother!;acordar às cinco só pra ver como está a maré
+Skate|rodinha,prancha,manobra,pista,rampa|Rayssa Leal, a Fadinha;o Chorão vivia em cima de um;joelho ralado e calça larga
+Fórmula 1|carro,corrida,Senna,piloto,Ferrari|domingo de manhã com o Galvão e a musiquinha da vitória;quatro pneus trocados em dois segundos;champanhe estourado no pódio
+Xadrez|rei,rainha,peão,tabuleiro,xeque-mate|o cavalo anda em L;uma hora de partida sem ninguém falar;estampa de camisa de festa junina
+Dominó|peça,pontinho,praça,encaixar,bater|os velhinhos passam a tarde inteira nisso;derrubou um, foram todos;quem não tem, passa
+Pôquer|baralho,blefe,carta,aposta,fichas|óculos escuros e cara de paisagem;royal flush;não deixe ninguém ler seu rosto
+Sinuca|taco,bola,mesa,caçapa,boteco|passa giz azul na ponta;o Rui Chapéu era o mestre;o pano é verde e quem perde paga a próxima
+Truco|carta,blefe,gritar,baralho,manilha|seis, ladrão!;sinal com a sobrancelha pro parceiro;levanta da cadeira e bate na testa
+Uno|carta,cor,mais quatro,jogo,última|acaba com amizade de anos;esqueceu de avisar, compra duas;a Fiat fez um carro quadradinho com esse nome
+Banco Imobiliário|dinheiro,comprar,tabuleiro,aluguel,casa|dura quatro horas e termina em briga;vá para a prisão sem receber nada;todo mundo quer o Morumbi
+Quebra-cabeça|peça,encaixar,montar,imagem,mil|falta uma só e o cachorro comeu;todo mundo começa pela borda;o céu azul é a parte mais chata
+Amarelinha|pular,chão,giz,casa,número|vai do inferno ao céu num pé só;joga a pedrinha e não pode pisar nela;o recreio riscado na calçada
+Pipa|voar,linha,vento,cerol,céu|papel de seda, vareta e rabiola;enroscou no poste, já era;o menino corre olhando pra cima
+Bola de gude|vidro,buraco,menino,jogar,pequena|você dá um peteleco e tenta acertar a do outro;fazia barulho no bolso da bermuda;colorida por dentro e some embaixo do sofá
+Queimada|bola,acertar,time,escola,desviar|pegou no corpo, vai pro cemitério;a aula de educação física se resolvia com ela;todo mundo mirava no mais lento
+Ioiô|sobe,desce,corda,dedo,brinquedo|casal que termina e volta toda semana;passear com o cachorrinho é um truque dele;o da Coca-Cola foi uma febre
+Jogo da velha|xis,bolinha,três,linha,cerquinha|dois participantes e quase sempre dá empate;qualquer guardanapo serve;virou a hashtag
+Palavras cruzadas|jornal,revista,letra,horizontal,vertical|passatempo de avó com a caneta atrás da orelha;afluente do Reno com três;tem nível fácil, médio e difícil
+Bingo|número,cartela,sorteio,prêmio,igreja|dois patinhos na lagoa, vinte e dois!;a velhinha marca com feijão;tá por uma!
+Boliche|pino,bola,strike,pista,sapato|derrubou os dez de uma vez;você troca o calçado por um feio e alugado;o Fred Flintstone ia na pontinha do pé
+Pebolim|boneco,mesa,futebol,gol,girar|totó no Rio, fla-flu no Sul;não vale roletinha!;os jogadores vivem presos num ferro
+Golfe|buraco,taco,grama,rico,bola|o Tiger Woods;carrinho elétrico e calça xadrez;dezoito e muita paciência
+Maratona|correr,quilômetros,longa,tênis,São Silvestre|quarenta e dois e uns quebrados;a de série é no sofá;o primeiro grego a fazer isso deu o recado e morreu
+Violão|corda,tocar,instrumento,acorde,música|sempre tem um que leva pro churrasco;Legião Urbana em volta da fogueira;tem curva no corpo e buraco na barriga
+Bateria|baquete,tambor,bumbo,prato,barulho|o vizinho chora quando o adolescente ganha uma;a do celular acaba no pior momento;nota dez na Sapucaí
+Piano|tecla,cauda,Mozart,tocar,instrumento|preto e branco, com oitenta e oito;no desenho animado despenca em cima de alguém;carregar um até o terceiro andar é castigo
+Sanfona|forró,Luiz Gonzaga,fole,acordeão,tocar|abre e fecha no peito do músico;Dominguinhos abraçava a dele;o ônibus comprido tem uma no meio
+Microfone|cantor,voz,falar,som,palco|um, dois, testando;o Silvio Santos usava no peito;o colega esquece ligado na reunião e todos ouvem o cachorro
+Rock|guitarra,banda,música,roqueiro,pesado|13 de julho é o dia dele;a Rita Lee era a rainha;cabelão, jaqueta de couro e chifrinho com a mão
+Rap|rima,hip-hop,música,periferia,Racionais|Emicida e Mano Brown;batalha sem soco, só verso;ritmo e poesia, na sigla em inglês
+Ópera|cantar,teatro,soprano,italiano,aguda|a taça racha com a nota;tem um fantasma que mora no porão;o Pavarotti lotava estádio com isso
+Michael Jackson|pop,Thriller,moonwalk,luva,cantor|ia pra trás melhor que a gente pra frente;gravou clipe com o Olodum;Billie Jean não era namorada dele
+Beatles|Liverpool,John Lennon,banda,Paul,inglês|quatro cabeludos atravessando a faixa de pedestre;ei, Jude;submarino amarelo
+Raul Seixas|maluco beleza,cantor,metamorfose,rock,baiano|em todo show alguém grita pedindo uma dele;eu nasci há dez mil anos atrás;cavanhaque, óculos escuros e Sociedade Alternativa
+Parabéns pra você|aniversário,cantar,bolo,vela,festa|quem recebe não sabe onde pôr a mão;é pique, é pique, é pique;com quem será? vem logo depois
+Hino nacional|Brasil,cantar,bandeira,Ipiranga,jogo|ninguém sabe a segunda parte inteira;mão no peito antes da partida;tem brado, lábaro e impávido colosso
+DJ|festa,música,disco,tocar,balada|fone numa orelha só e mão pra cima;o Alok é um;aperta um botão e a pista inteira pula
+Balé|dança,ponta,sapatilha,bailarina,tutu|O Lago dos Cisnes;coque puxado e dor no pé;o do Bolshoi é o mais famoso do mundo
+Pênalti|gol,goleiro,área,chute,falta|o Baggio isolou em 94;marca da cal e o estádio em silêncio;paradinha, e cada um pro seu canto
+Impedimento|futebol,impedido,bandeirinha,atacante,gol|explicado na mesa do bar com saleiro e paliteiro;o VAR traça risquinho azul e vermelho;anulado por um dedão do pé
+Cartão vermelho|expulso,juiz,futebol,falta,amarelo|vai mais cedo pro chuveiro;o time fica com dez;sai do bolso de trás e a torcida xinga
+Paraquedas|pular,avião,cair,salto,céu|o instrutor vai grudado nas suas costas;se não abrir, reclame na loja;chegar de... é aparecer sem ser chamado
+Cabo de guerra|corda,puxar,força,time,lama|os dois lados fazem careta e vão pra trás;em Round 6 quem perdia despencava;soltou, todo mundo sentou no chão
+` },
+acoes: { nome: 'Coisas que a gente faz', cor: '#ff8c42', cartas: `
+Espirro|nariz,saúde,gripe,alergia,pimenta|atchim!;no cotovelo é mais educado;olhar pra luz ajuda a sair
+Bocejo|sono,boca,abrir,cansado,dormir|pega de um pro outro;o professor vê e fica ofendido;até de ler isso dá vontade
+Ronco|dormir,barulho,noite,nariz,marido|parece uma serra elétrica no quarto;cutucou, virou de lado, parou;o do motor avisa que é carro potente
+Cochichar|baixinho,falar,ouvido,segredo,sussurrar|o rabo espicha de quem faz isso;a turma do fundão durante a aula;mão na frente da boca e olho em volta
+Assobio|boca,som,chamar,música,passarinho|os sete anões trabalhavam assim;com farofa é impossível;faz bico e tenta, mas só sai ar
+Abraço|braço,apertar,carinho,corpo,amigo|o de urso quase quebra a costela;termina e-mail educado;oferecido de graça com um cartaz na avenida Paulista
+Piscadinha|olho,piscar,paquera,fechar,pálpebra|charme de galã de novela;emoji de segunda intenção;avisa o parceiro que é brincadeira sem dizer nada
+Choro|lágrima,triste,olho,bebê,cebola|no fim do filme do cachorrinho ninguém escapa;também é o gênero do Pixinguinha;gole extra que o garçom bota no copo
+Mentira|verdade,enganar,falso,Pinóquio,nariz|tem perna curta;primeiro de abril;já tô chegando, diz quem ainda nem saiu de casa
+Paquera|olhar,gostar,namorar,flerte,balada|você vem sempre aqui?;curtiu três fotos antigas de uma vez;mexe no cabelo e ri de tudo
+Pechinchar|desconto,preço,barato,comprar,feira|faz por vinte?;fingir que vai embora é a melhor técnica;levo dois se ficar por trinta
+Tropeço|pé,cair,pedra,calçada,andar|dá uma corridinha pra disfarçar;olha pra trás e culpa o piso;todo mundo viu, mas você finge que não
+Escorregão|molhado,cair,casca de banana,chão,piso|videocassetada clássica;sabão no azulejo;braços girando feito moinho
+Baliza|carro,estacionar,vaga,ré,autoescola|três tentativas e o flanelinha dando palpite;reprova mais gente que a prova teórica;vem, vem, vem... bateu
+Buzina|carro,trânsito,barulho,bibi,volante|o sinal abriu faz meio segundo e o de trás já usa;o Chacrinha apertava quando o calouro era ruim;no título do time a cidade inteira mete a mão
+Pescaria|peixe,pescar,vara,anzol,isca|silêncio, cerveja e muita história aumentada;era deste tamanho, juro!;na festa junina tem uma na caixa de serragem
+Mergulho|água,mar,nadar,fundo,tubo|cilindro nas costas e pé de pato;tampa o nariz e vai;o Jacques Cousteau fez disso uma profissão
+Lavar a louça|pia,prato,detergente,esponja,sujo|quem cozinhou não faz;sempre aparece mais um copo no final;briga de irmão depois do almoço
+Passar roupa|ferro,quente,tábua,amassada,camisa|todo mundo odeia, mas tem tia que relaxa;borrifa água e sai vapor;lençol com elástico é o chefão
+Arrumar a cama|lençol,quarto,travesseiro,manhã,dormir|pra quê, se de noite bagunça tudo de novo?;a mãe pergunta antes de você sair;pro sargento, uma moeda tem que quicar em cima
+Banho|chuveiro,sabonete,água,lavar,toalha|o de gato é com um paninho;show particular de quem canta mal;criança foge pra entrar e depois não quer sair
+Roer unha|dedo,nervoso,ansiedade,dente,hábito|pênalti no último minuto dá nisso;esmalte de gosto ruim tenta impedir;economiza a manicure
+Estalar os dedos|mão,barulho,junta,articulação,osso|vai engrossar, diz a avó;o Thanos fez isso e sumiu com metade do mundo;todo hacker de filme faz antes de digitar
+Careta|cara,feia,língua,rosto,criança|se bater um vento, fica assim pra sempre;limão puro provoca na hora;na foto da turma sempre tem um fazendo
+Piada|rir,engraçada,contar,papagaio,humor|um brasileiro, um português e um argentino entram num avião;a do tio é sempre a do pavê;se precisar explicar, perdeu
+Carona|carro,dedão,estrada,pedir,levar|me deixa ali na esquina que tá bom;rachando a gasolina fica justo;a mãe manda nunca aceitar de estranho
+Corte de cabelo|tesoura,salão,barbeiro,máquina,franja|era pra tirar só as pontinhas;gostou? e você mente que sim no espelho;depois do término muita gente muda o seu
+Pular corda|bater,brincadeira,academia,girar,recreio|senhoras e senhores, ponham a mão no chão;boxeador faz pra aquecer;duas seguram nas pontas e a outra entra no meio
+Bananeira|banana,cabeça pra baixo,mão,perna,plantar|as moedas despencam do bolso;quem faz na praia enche o cabelo de areia;encosta os pés na parede pra não tombar
+Cambalhota|rolar,girar,corpo,chão,ginástica|o mundo vira de ponta-cabeça num segundo;criança faz na grama, ladeira abaixo;o Diego Hypolito fazia várias no ar
+Palmas|mão,aplaudir,bater,show,parabéns|capital do Tocantins;quando o avião pousa tem quem faça;no fim da peça vêm de pé
+Brinde|taça,copo,champanhe,saúde,festa|tim-tim!;olha no olho, senão dá azar;também é a caneta grátis da empresa
+Falar sozinho|ninguém,louco,conversar,voz,pessoa|chegou gente, você finge que está no telefone;o melhor papo do dia, sem interrupção;todo mundo faz quando procura a chave
+Chutar o balde|desistir,pé,raiva,largar,cansado|pediu demissão e foi vender coco na praia;a dieta acabou na quarta-feira;não tô nem aí pra mais nada
+Engolir sapo|calar,desaforo,aguentar,boca,quieto|o chefe errou e você pediu desculpa;sorriso amarelo e fogo por dentro;o atendente faz isso o dia inteiro com o cliente
+Viajar na maionese|ideia,imaginar,besteira,distraído,confuso|começou falando da conta e terminou nos ETs;delírio com gosto de salada de batata;volta pra Terra, meu filho!
+Enfiar o pé na jaca|exagerar,beber,fruta,festa,comer|open bar na sexta, arrependimento no sábado;era só uma, foram quinze;o sapato nunca mais foi o mesmo
+Procrastinar|depois,adiar,deixar,prazo,preguiça|amanhã eu começo, sem falta;de repente arrumar a gaveta virou urgente;o trabalho é pra hoje e você está vendo vídeo de gato
+Desculpa|perdão,errar,arrepender,pedir,flor|foi mal, não faço mais;o orgulho atrapalha, mas é o certo;esfarrapada é a de quem chega atrasado
+Beijo|boca,namorado,selinho,lábio,bochecha|acordou a Bela Adormecida;transformou um sapo em príncipe;no Rio são dois, em São Paulo é um
+Votar|urna,eleição,voto,candidato,título|aperta o verde e confirma;um domingo de outubro na escola do bairro;o santinho fica todo jogado na rua
+Colar na prova|copiar,professor,colega,escola,papelzinho|as respostas escritas no braço, debaixo da manga;olho comprido pra carteira do lado;zero pros dois!
+Matar aula|escola,faltar,fugir,professor,estudar|foi pro shopping de uniforme;pulou o muro e deu de cara com a diretora;o filme Curtindo a Vida Adoidado é sobre isso
+Dormir de conchinha|abraçado,casal,cama,costas,namorado|no começo é lindo, depois o braço formiga;um fica dentro e o outro fica fora;no verão ninguém aguenta
+Amarrar o cadarço|tênis,laço,sapato,nó,pé|orelhinha de coelho, passa por baixo e puxa;criança vibra quando consegue pela primeira vez;o velcro aposentou isso
+Encher balão|ar,festa,soprar,bexiga,boca|a bochecha dói e dá tontura;o pai faz cinquenta antes do aniversário;estourou na cara!
+Segurar vela|casal,sobrar,amigo,terceiro,sozinho|cinema em três, e dois deles só se beijam;você é quem tira a foto dos pombinhos;mesa romântica com uma cadeira a mais
+Quebrar o gelo|conversa,assunto,iniciar,timidez,frio|e esse tempo, hein?;dinâmica de grupo no primeiro dia de empresa;uma piadinha e todo mundo relaxa
+` },
+corpo: { nome: 'Corpo e coração', cor: '#c77dff', cartas: `
+Umbigo|barriga,buraco,cordão,bebê,piercing|junta uma sujeirinha misteriosa;tem gente que acha que o mundo gira em volta do seu;pra dentro ou pra fora?
+Joelho|perna,dobrar,ralar,ajoelhar,osso|o de jogador de futebol vive em cirurgia;depois dos quarenta ele avisa quando vai chover;criança tem sempre uma casquinha nele
+Nariz|cheirar,respirar,rosto,meleca,palhaço|o Voldemort não tem;o dedo não devia entrar lá;o do Pinóquio entrega tudo
+Orelha|ouvir,brinco,escutar,som,Dumbo|Van Gogh cortou uma;fica vermelha quando falam de você;livro também tem, com a vida do autor
+Bigode|barba,pelo,boca,homem,português|o Mario tem, o Luigi também;o leite deixa um branco em você;antigamente um fio dele valia como contrato
+Careca|cabelo,cabeça,lisa,peruca,brilhar|é dele que elas gostam mais, diz a marchinha;economiza xampu;o pneu velho fica assim
+Sobrancelha|olho,pelo,pinça,testa,rosto|a Frida Kahlo emendou as duas;levanta uma e você já parece desconfiado;de henna fica marcada a semana toda
+Barriga|umbigo,comida,gorda,tanquinho,grávida|ronca antes do almoço;a de chope é um investimento de anos;encolhe na hora da foto na praia
+Coração|amor,bater,sangue,peito,vermelho|o Homem de Lata queria um;emoji que sua mãe põe em tudo;no churrasco vêm cinco no espeto
+Cérebro|cabeça,pensar,inteligente,neurônio,mente|o parceiro do Pink, que quer conquistar o mundo;prato preferido do zumbi;você usa só dez por cento, diz a lenda
+Esqueleto|osso,corpo,caveira,Halloween,morto|o inimigo do He-Man;todo mundo esconde um no armário;fica de pé no canto do laboratório da escola
+Sangue|vermelho,veia,vampiro,corte,doar|O negativo serve pra todo mundo;tem gente que desmaia só de ver;o da nobreza é azul, dizem
+Lágrima|chorar,olho,triste,gota,salgada|a de crocodilo é de mentirinha;borra o rímel;escorre no fim do Titanic
+Suor|suar,calor,axila,academia,camisa|desce pela testa e arde na vista;o desodorante luta contra isso;noventa por cento do sucesso, o resto é inspiração
+Chulé|pé,tênis,cheiro,meia,fedor|tirou o sapato, esvaziou a sala;talco ajuda;no ônibus de viagem alguém sempre solta
+Bafo|boca,hálito,cheiro,dente,cebola|o de onça é de manhã cedo;aceita uma balinha? não é oferta, é pedido;jogo de virar figurinha com um tapa
+Espinha|adolescente,rosto,pus,espremer,cravo|aparece bem na véspera da festa;o peixe tem outra que engasga;some a da testa, nasce a do queixo
+Unha|dedo,esmalte,manicure,cortar,roer|a do gato rasga o sofá;encravada dói que é uma beleza;forma com a carne uma dupla inseparável
+Língua|boca,lamber,gosto,falar,idioma|a de sogra desenrola e apita na festa;queimou no café, não sente mais nada;a do pê é um código secreto
+Dente de leite|cair,criança,fada,janelinha,boca|joga no telhado e faz um pedido;amarra um barbante na maçaneta...;vale uma moeda embaixo do travesseiro
+Pulmão|respirar,ar,cigarro,peito,tosse|são dois e trabalham sem parar;enche na hora de gritar gol;a Amazônia é o do mundo, dizem
+Bunda|sentar,traseiro,calça,glúteo,nádega|a tanajura é famosa pela dela;injeção que dói no orgulho;agachamento é por causa dela
+Pescoço|cabeça,colar,girafa,gravata,torcicolo|o vampiro mira direto nele;a curiosa estica pra ver a briga;dormiu torto, amanheceu duro
+Ruga|velho,pele,idade,rosto,botox|o creme caro promete sumir com ela;pé de galinha ao lado do olho;a uva-passa tem várias
+Covinha|bochecha,sorriso,rosto,furo,queixo|charme que uns têm e outros não;aparece quando a pessoa acha graça;a avó aperta bem ali
+Canhoto|esquerda,mão,direita,escrever,destro|a carteira da escola nunca serviu pra ele;borra o caderno inteiro;Messi e Maradona, com o pé
+Arrepio|pelo,frio,medo,pele,galinha|unha no quadro-negro;o hino cantado no estádio lotado dá;sobe pela espinha em filme de suspense
+Febre|termômetro,quente,temperatura,gripe,doente|trinta e nove e meio, corre pro hospital;pano molhado na testa;moda que pega todo mundo por um mês
+Gripe|nariz,tosse,febre,vírus,espirro|chazinho da vó e cama;lenço de papel pela casa toda;desculpa oficial de segunda-feira
+Dor de cabeça|enxaqueca,remédio,testa,barulho,ressaca|hoje não, querido;boleto vencido dá;apaga a luz e fala baixo
+Alergia|espirro,pó,coceira,camarão,gato|a primavera é um filme de terror;um amendoim e vai parar no pronto-socorro;o nariz vira torneira na faxina
+Medo|susto,escuro,terror,coragem,fantasma|frio na barriga e perna bamba;quem tem não vai na montanha-russa;o de barata é o mais democrático
+Ciúme|namorado,traição,possessivo,olhar,casal|quem é essa que curtiu sua foto?;Bentinho sofreu disso por causa da Capitu;o cachorro tem quando você faz carinho em outro
+Raiva|bravo,nervoso,cachorro,ódio,gritar|respira e conta até dez;o Hulk fica verde;internet caindo no meio da reunião dá
+Inveja|querer,outro,olho gordo,pecado,ciúme|a grama do vizinho causa;sal grosso e arruda na porta;a branca dizem que não faz mal
+Preguiça|dormir,sofá,pecado,cansaço,trabalhar|o controle está a um metro e você pede pra alguém pegar;era o bordão do Macunaíma;domingo às duas da tarde
+Paciência|esperar,calma,perder,tranquilo,jogo|Jó tinha de sobra;quem tem filho pequeno reza por mais;no computador do escritório era com baralho
+Coragem|medo,valente,herói,enfrentar,corajoso|o leão do Mágico de Oz foi buscar;o cão covarde tem esse nome;mandar mensagem primeiro exige
+Timidez|tímido,vergonha,calado,vermelho,introvertido|se esconde atrás da perna da mãe;ensaia dez vezes antes de ligar pra pizzaria;na festa faz amizade com o cachorro
+Paixão|amor,apaixonado,coração,namorado,gostar|borboletas no estômago;você ri olhando pro celular;a de Cristo é encenada toda Sexta-feira Santa
+Sorte|azar,trevo,loteria,ganhar,acaso|pé de coelho, menos pro coelho;dedos cruzados;o biscoito chinês traz uma frase dela
+Esperança|última,morrer,verde,fé,acreditar|inseto parecido com gafanhoto;o brasileiro renova todo janeiro;o torcedor do time rebaixado ainda tem
+Tédio|nada,chato,monótono,domingo,sono|você abre a geladeira sem fome só pra ver;contar azulejo no consultório;o celular descarregou e a fila não anda
+Curiosidade|curioso,gato,perguntar,descobrir,espiar|Pandora abriu a caixa por causa dela;o que tem aí dentro, hein?;faz o vizinho abrir uma frestinha da cortina
+Teimosia|teimoso,mula,insistir,cabeça-dura,birra|empaca e ninguém tira do lugar;já disse que o caminho é esse!;pai perdido que se recusa a ligar o GPS
+Pesadelo|sonho,dormir,monstro,acordar,medo|o Freddy Krueger mora num;você está pelado na escola e tem prova;levanta suando e acende a luz
+Amizade|amigo,colega,parceiro,irmão,confiança|a colorida tem benefícios;pulseirinha trançada no recreio;emprestar dinheiro acaba com ela
+Fome|comer,barriga,comida,almoço,estômago|deixa a pessoa brava sem motivo;é o melhor tempero;nunca vá ao mercado com ela
 ` }
 };
 

@@ -9,13 +9,13 @@ const entre = (a, b) => a + Math.random() * (b - a);
 const FALAS = {
 pt: {
   escorrega: ['é aquilo de {x}, sabe?', 'tem a ver com {x}!', 'pensa em {x}... ops', 'lembra {x}, vai!', 'quase um {x}, entende?'],
-  duvida: ['hmm... fala mais!', 'não faço ideia', 'dá outra dica!', 'tá difícil essa', 'é de comer?', 'é um bicho?', 'eu sabia essa...', 'repete, por favor?', 'tá na ponta da língua'],
+  duvida: ['hmm... fala mais!', 'não faço ideia', 'dá outra dica!', 'tá difícil essa', 'é de comer?', 'é um bicho?', 'eu sabia essa...', 'repete, por favor?', 'tá quase saindo'],
   letra: l => `começa com a letra ${l}`, palavras: n => `são ${n} palavras`, letras: n => `tem ${n} letras`, final: x => `termina com ${x}`,
   semDica: 'hmm... essa é difícil!'
 },
 en: {
   escorrega: ['it\'s that {x} thing, you know?', 'it has to do with {x}!', 'think {x}... oops', 'remember {x}, come on!', 'kind of like {x}, get it?'],
-  duvida: ['hmm... tell me more!', 'I have no idea', 'give me another clue!', 'this one is tough', 'can you eat it?', 'is it an animal?', 'I used to know this...', 'say that again, please?', 'it\'s on the tip of my tongue'],
+  duvida: ['hmm... tell me more!', 'I have no idea', 'give me another clue!', 'this one is tough', 'can you eat it?', 'is it an animal?', 'I used to know this...', 'say that again, please?', 'almost got it...'],
   letra: l => `it starts with the letter ${l}`, palavras: n => `it's ${n} words`, letras: n => `it has ${n} letters`, final: x => `it ends with ${x}`,
   semDica: 'hmm... this is a hard one!'
 }

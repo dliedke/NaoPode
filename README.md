@@ -2,7 +2,7 @@
 
 Jogo de festa em dois times, no navegador do celular ou do computador. Uma pessoa vê a carta e faz o time adivinhar a palavra **sem falar as proibidas**. O time adversário vê a mesma carta e, se ouvir uma proibida, aperta o botão vermelho, diz qual foi e acaba com o turno.
 
-Joga-se em português ou em inglês, onde ele se chama **Nope!**. São 288 cartas em cada língua, em 8 baralhos, mais as que a galera inventar na hora. As cartas em inglês não são tradução: foram escritas pra quem joga em inglês.
+Joga-se em português ou em inglês, onde ele se chama **Nope!**. São 576 cartas em cada língua, em 12 baralhos, mais as que a galera inventar na hora. As cartas em inglês não são tradução: foram escritas pra quem joga em inglês.
 
 ## Jogar
 

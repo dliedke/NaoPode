@@ -307,12 +307,22 @@ test('sala guardada antes de existir inglês volta em português', () => {
 test('inglês: pega plural, passado e parente, mas não palavra que só parece', () => {
   const en = texto.em('en'), sim = 'swimming swim,swam swim,bakery bake,sunny sun,mice mouse,flies fly,cheesy cheese,driver driving,cleaner cleaning,hopping hop,witches witch,cookies cookie,teacher taught';
   for (const par of sim.split(',')) { const [a, b] = par.split(' '); ok.ok(en.contem(a, b), par); }
-  for (const par of 'corner corn,party part,shower show,caring car,hoping hop,plane plan,beer bee,store story,business bus'.split(',')) { const [a, b] = par.split(' '); ok.ok(!en.contem(a, b), par); }
+  for (const par of 'corner corn,party part,shower show,caring car,hoping hop,plane plan,beer bee,store story,business bus,being bee,many mane,ready read,hunger hung,movie moves,Andy and'.split(',')) { const [a, b] = par.split(' '); ok.ok(!en.contem(a, b), par); }
   ok.equal(en.flagra("it's what a baker makes", { w: 'Cake', no: ['bake', 'sweet'] }), 0);
   ok.ok(en.acertou('is it a hot-dog?', 'Hot dog'));
   ok.ok(en.acertou("valentines day", "Valentine's Day"));
   ok.ok(en.acertou('kangeroo', 'Kangaroo'), 'erro de digitação passa');
   ok.ok(!en.acertou('house', 'Horse'));
+});
+
+test('inglês: pega o parente que nenhuma regra de terminação acha', () => {
+  const en = NP.texto.em('en');
+  for (const par of 'hungry hunger,angry anger,curious curiosity,bored boredom,lazy laziness,patient patience,allergic allergy,married marry'.split(',')) { const [a, b] = par.split(' '); ok.ok(en.contem(a, b), par); }
+});
+
+test('português: palavra comum que só começa igual não acusa', () => {
+  for (const par of 'dentro dente,contra conta,sobre sobrar,precisa preço,terceiro terça'.split(',')) { const [a, b] = par.split(' '); ok.ok(!NP.texto.contem(a, b), par); }
+  for (const par of 'pescador pescar,dentes dente,contas conta,tímidos tímido'.split(',')) { const [a, b] = par.split(' '); ok.ok(NP.texto.contem(a, b), par); }
 });
 
 test('robôs jogam uma partida inteira em inglês, sem palavra em português', () => {

@@ -1,6 +1,6 @@
 /* Cola tudo: cliques, teclado, som, vozes, luzes e efeitos em cima da sala. */
 (() => {
-const { Sala, Rede, RedeMesa, som, voz, luz, fx, narrador, lingua, tr } = NP;
+const { Sala, Rede, RedeMesa, cofre, som, voz, luz, fx, narrador, lingua, tr } = NP;
 const $ = s => document.querySelector(s);
 const par = new URLSearchParams(location.search);
 const LETRAS = 'ABCDEFGHJKLMNPRSTUVXZ';
@@ -9,10 +9,16 @@ const le = (k, sessao) => { try { return JSON.parse((sessao ? sessionStorage : l
 const novoId = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), x => (x % 36).toString(36)).join('');
 const limpaCod = s => String(s || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 5);
 
-const chegou = lingua.doLink(location.hash);
+/* o endereço diz onde a aba estava: "#ABCDE" é uma sala, "#treino" é o treino com robôs */
+const TREINO = 'TREINO';
+function endereco() {
+  const { cod, lingua: l } = lingua.doLink(location.hash), treino = cod === 'treino', c = limpaCod(cod);
+  return { cod: !treino && c.length === 5 ? c : null, treino, lingua: l };
+}
+const chegou = endereco();
 const ui = {
   eu: { id: null, name: '', av: NP.sorteiaBoneco(), ...le('np:eu') },
-  convite: limpaCod(chegou.cod).length === 5 ? limpaCod(chegou.cod) : null,
+  convite: chegou.cod, volta: null,
   sala: null, codigo: '', solo: false, modal: null, aviso: null, qr: '', mic: false, demora: false, indo: false,
   temMic: !!(globalThis.SpeechRecognition || globalThis.webkitSpeechRecognition), som: som.pref, narra: som.pref.narra ?? true,
   semRede: !!$('meta[name="np-sem-rede"]')
@@ -106,6 +112,7 @@ function recebe(n) {
   } else correndo = false;
   for (const e of novos) { try { acontece(e, n, novos); } catch (x) { console.error(x); } }
   v = n;
+  if (!velha) lembra();
   if (!velha && n.phase === 'lobby') narra('chegada');
   som.musica({ lobby: 'festa', ready: 'festa', sum: 'festa', over: fx.emSuspense() ? null : 'campeao', play: n.turn && n.turn.left < 12000 ? 'fim' : 'tensa' }[n.phase] || null);
   if (n.phase !== 'play' && n.phase !== 'freeze' || n.papel !== 'fala' && n.papel !== 'adivinha') mic(false);
@@ -190,25 +197,36 @@ function avisa(t, ms = 3200) { ui.aviso = t; pinta(); clearTimeout(tAviso); tAvi
 /* ---------- entrar e sair de salas ---------- */
 /* o convite leva a língua da sala: quem abre já cai nela, e a prévia no grupo sai nela também */
 const link = () => new URL(lingua.LINGUAS[lingua.atual].pasta + '#' + ui.codigo, location.href.split(/[?#]/)[0]).href;
-function minhaAba(cod) {
-  if (ui.mesa) return 'aba' + par.get('i');
-  const k = 'np:aba:' + cod, a = le(k, true) || novoId();
-  try { sessionStorage.setItem(k, JSON.stringify(a)); } catch {}
-  return a;
+/* Quem eu sou na sala fica na aba e também no aparelho, pra dar pra voltar mesmo que o Chrome tenha jogado a aba fora.
+   A trava mostra pras outras abas que este lugar está em uso; o navegador a solta quando a aba morre. */
+const trancaDe = u => `np:${u.cod}:${u.id}`;
+let destranca = () => {};
+function tranca(u) {
+  destranca();
+  const fim = new Promise(r => { destranca = r; });
+  navigator.locks?.request(trancaDe(u), () => fim).catch(() => {});
 }
-function minhaId(cod) {
-  let id = le('np:pid:' + cod, true);
-  if (!id) { const u = le('np:ultima'); id = u && u.cod === cod && Date.now() - u.em < 4 * 3600e3 ? u.id : novoId(); }
-  return usaId(cod, id);
+/* null quando o navegador não sabe dizer */
+async function livre(u) { try { return !(await navigator.locks.query()).held.some(l => l.name === trancaDe(u)); } catch { return null; } }
+function ultima() { const u = le('np:ultima'); return u?.aba && Date.now() - u.em < NP.VALE ? u : null; }
+let lugar = null;
+function souEu(u) {
+  if (ui.mesa) return { id: 'mesa00' + par.get('i'), aba: 'aba' + par.get('i') };
+  try { sessionStorage.setItem('np:pid:' + u.cod, JSON.stringify(u.id)); sessionStorage.setItem('np:aba:' + u.cod, JSON.stringify(u.aba)); } catch {}
+  tranca(lugar = u);
+  return u;
 }
-function usaId(cod, id) {
-  if (ui.mesa) return 'mesa00' + par.get('i');
-  try { sessionStorage.setItem('np:pid:' + cod, JSON.stringify(id)); } catch {}
-  guarda('np:ultima', { cod, id, em: Date.now() });
-  return id;
+/* só depois de entrar de verdade: código errado não vira sala pra voltar */
+function lembra() { if (lugar && v) guarda('np:ultima', { ...lugar, em: Date.now() }); }
+async function quemSou(cod) {
+  let id = le('np:pid:' + cod, true), aba = le('np:aba:' + cod, true);
+  const u = ultima();
+  /* com a outra aba ainda aberta, a "aba" nova é que avisa o anfitrião que somos dois */
+  if (!id && u?.cod === cod) { id = u.id; if (await livre(u)) aba = u.aba; }
+  return souEu({ cod, id: id || novoId(), aba: aba || novoId() });
 }
 function pronta(s) {
-  ui.sala = s; v = null; evVisto = -1; falado = 0; ui.demora = false; ui.modal = null;
+  ui.sala = s; v = null; evVisto = -1; falado = 0; ui.demora = false; ui.modal = null; ui.volta = null;
   s.aoVer = recebe;
   s.aoReagir = (id, e) => reagiu(e);
   s.aoStatus = () => {
@@ -218,7 +236,7 @@ function pronta(s) {
     else if (ui.aviso?.endsWith('...')) avisa(null, 1);
   };
   s.aoSair = async m => {
-    if (m === 'dup') { const c = ui.codigo; s.sai(); usaId(c, novoId()); return entra(c); }
+    if (m === 'dup') { const c = ui.codigo; s.sai(); souEu({ cod: c, id: novoId(), aba: novoId() }); return entra(c); }
     sai(false); avisa(m === 'cheia' ? tr('Essa sala está cheia.') : tr('Você saiu da sala.'));
   };
 }
@@ -237,33 +255,57 @@ function firmaNome() { ui.eu.name = NP.texto.limpa(ui.eu.name, 14) || tr('Fulano
 const cria = () => comRede(async () => {
   firmaNome();
   const cod = ui.mesa || Array.from(crypto.getRandomValues(new Uint8Array(5)), x => LETRAS[x % LETRAS.length]).join('');
-  ui.codigo = cod; ui.solo = false; ui.eu.id = usaId(cod, novoId());
-  const s = new Sala({ codigo: cod, eu: ui.eu, aba: minhaAba(cod), rede: await rede(cod) });
+  const eu = souEu({ cod, id: novoId(), aba: novoId() });
+  ui.codigo = cod; ui.solo = false; ui.eu.id = eu.id;
+  const s = new Sala({ codigo: cod, eu: ui.eu, aba: eu.aba, rede: await rede(cod), guarda: !ui.mesa });
   pronta(s); marca();
   s.cria(lingua.atual);
 });
 const entra = cod => comRede(async () => {
   firmaNome();
-  ui.codigo = cod; ui.solo = false; ui.eu.id = minhaId(cod);
-  const g = !ui.mesa && le('np:host:' + cod, true);
-  const s = new Sala({ codigo: cod, eu: ui.eu, aba: minhaAba(cod), rede: await rede(cod) });
+  const eu = await quemSou(cod), g = !ui.mesa && cofre.pega(cod);
+  ui.codigo = cod; ui.solo = false; ui.eu.id = eu.id;
+  const s = new Sala({ codigo: cod, eu: ui.eu, aba: eu.aba, rede: await rede(cod), guarda: !ui.mesa });
   pronta(s); marca();
-  g && Date.now() - g.em < 15 * 60e3 && g.S.auth === ui.eu.id ? s.retoma(g) : s.entra();
+  g && g.S.auth === ui.eu.id ? s.retoma(g) : s.entra();
   setTimeout(() => { if (ui.sala === s && !v) { ui.demora = true; pinta(); } }, 9000);
 });
-function solo() {
+/* g: treino guardado, pra continuar de onde parou */
+function solo(g) {
   firmaNome();
-  ui.codigo = 'TREINO'; ui.solo = true; ui.eu.id = novoId();
-  const s = new Sala({ codigo: 'TREINO', eu: ui.eu, rede: null });
-  pronta(s); s.cria(lingua.atual); s.age({ a: 'fill' });
+  ui.codigo = TREINO; ui.solo = true; ui.eu.id = souEu({ cod: TREINO, id: g ? g.S.auth : novoId(), aba: novoId() }).id;
+  const s = new Sala({ codigo: TREINO, eu: ui.eu, rede: null });
+  pronta(s); marca();
+  if (g) return s.retoma(g);
+  s.cria(lingua.atual); s.age({ a: 'fill' });
+}
+function volta(cod) {
+  if (cod !== TREINO) { entra(cod); return true; }
+  const g = cofre.pega(TREINO), meu = le('np:pid:' + TREINO, true);
+  if (!g || meu && meu !== g.S.auth) return false;
+  solo(g);
+  return true;
+}
+/* A aba recarregou, ou o Chrome a descartou: volta sozinha pra onde estava. Quem abriu o jogo do zero ganha um botão pra voltar */
+async function recomeca() {
+  cofre.limpa();
+  if (!ui.eu.name) return;
+  const cod = chegou.treino ? TREINO : ui.convite, u = ultima();
+  const minha = cod && (le('np:pid:' + cod, true) || u?.cod === cod && await livre(u));
+  if (ui.sala || ui.indo || minha && volta(cod)) return;
+  if (!ui.convite && u && (u.cod !== TREINO || cofre.pega(TREINO)) && await livre(u) !== false) { ui.volta = u.cod; pinta(); }
 }
 function marca() {
-  if (ui.mesa || ui.solo) return;
+  if (ui.mesa) return;
+  if (ui.solo) { try { history.replaceState(null, '', '#treino'); } catch {} return; }
   history.replaceState(null, '', '#' + ui.codigo + (lingua.atual === 'pt' ? '' : '-' + lingua.atual));
   try { ui.qr = NP.qr(link()); } catch { ui.qr = ''; }
 }
 function sai(avisar = true) {
   ui.sala?.sai();
+  /* saiu porque quis (ou foi tirado): não tem mais pra onde voltar */
+  if (v && lugar && le('np:ultima')?.id === lugar.id) try { localStorage.removeItem('np:ultima'); } catch {}
+  destranca(); lugar = null;
   ui.sala = null; v = null; ui.modal = null; ui.convite = null; ui.aviso = null; correndo = false;
   cena++; ui.narra = narraAqui(null);
   mic(false); voz.cala(); fx.paraFesta(); som.musica(null); luz.clima('');
@@ -277,7 +319,13 @@ async function acordado() {
   if (trava || !navigator.wakeLock || document.hidden) return;
   try { trava = await navigator.wakeLock.request('screen'); trava.addEventListener('release', () => { trava = null; }); } catch { trava = null; }
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden && ui.sala) { trava = null; acordado(); } });
+document.addEventListener('visibilitychange', () => {
+  if (!ui.sala) return;
+  if (!document.hidden) { trava = null; acordado(); return ui.sala.tick(); }
+  ui.sala.salva(); lembra(); /* o prazo pra voltar conta de quando a pessoa saiu daqui, não de quando entrou na sala */
+});
+
+addEventListener('pagehide', () => ui.sala?.salva());
 
 /* ---------- microfone: ouve a dica (ou o palpite) e manda como texto ---------- */
 let rec;
@@ -307,7 +355,7 @@ function mic(liga) {
 const age = a => ui.sala?.age(a);
 let ultRe = 0;
 const ACAO = {
-  criar: cria, solo, entrar: () => entra(ui.convite), sair: () => sai(),
+  criar: cria, solo: () => solo(), volta: () => volta(ui.volta), entrar: () => entra(ui.convite), sair: () => sai(),
   semconvite: () => { ui.convite = null; },
   lingua: d => { falaEm(d.l); guarda('np:lingua', d.l); },
   sorteia: () => { ui.eu.av = NP.sorteiaBoneco(); som.toca('boing'); salvaPerfil(); },
@@ -393,8 +441,8 @@ addEventListener('pointermove', e => {
   p.style.transform = `translate(${dx / d * 24 * k}px,${dy / d * 22 * k}px)`;
 }, { passive: true });
 addEventListener('hashchange', () => {
-  const { cod, lingua: l } = lingua.doLink(location.hash), c = limpaCod(cod);
-  if (c.length === 5 && c !== ui.codigo && !ui.sala) { ui.convite = c; if (l) falaEm(l); pinta(); }
+  const { cod: c, lingua: l } = endereco();
+  if (c && c !== ui.codigo && !ui.sala) { ui.convite = c; if (l) falaEm(l); pinta(); }
 });
 
 /* teclado virtual: encolhe o jogo pra caber no que sobrou da tela (o iPhone não faz isso sozinho) */
@@ -417,7 +465,7 @@ if (par.has('mesa')) {
   ui.eu.name = par.get('nome') || 'Teste'; ui.eu.av = [+par.get('i') % 6, (+par.get('i') + 2) % 6, +par.get('i') % 6, (+par.get('i') * 3 + 1) % 10, (+par.get('i') + 1) % 7];
   if (par.has('mudo')) som.emudece();
   par.has('dono') ? cria() : entra(ui.mesa);
-} else if (ui.convite && le('np:pid:' + ui.convite, true) && ui.eu.name) entra(ui.convite);
+} else recomeca();
 desenha();
 document.fonts?.ready.then(() => document.body.classList.add('pronto-fonte'));
 NP.depura = { ui, get v() { return v; } };

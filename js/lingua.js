@@ -31,6 +31,8 @@ const EM_INGLES = {
   'Como te chamam?': 'What do we call you?',
   'Língua': 'Language',
   'Entrar na sala {cod}': 'Join room {cod}',
+  'Voltar pra sala {cod}': 'Back to room {cod}',
+  'Continuar o treino': 'Continue practice',
   'Quero outra coisa': 'I want something else',
   'Esta versão de demonstração joga só com robôs. As salas online funcionam no site do jogo.': 'This demo only plays with robots. Online rooms work on the game\'s website.',
   'Criar sala': 'Create a room',

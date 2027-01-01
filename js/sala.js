@@ -2,16 +2,28 @@
    Se o anfitrião some, o vice, que guarda uma cópia do estado, assume sozinho e a partida continua. */
 (() => {
 const NP = globalThis.NP = globalThis.NP || {};
-const SUMIU = 9000, SEM_HOST = 7500, FOLGA = 2200;
+const SUMIU = 9000, SEM_HOST = 7500, FOLGA = 2200, SEM_REDE = 15000;
+
+/* A partida de quem é anfitrião (ou treina sozinho) fica no aparelho, não só na aba: o Chrome descarta aba parada
+   e, no Android, apaga o sessionStorage quando é encerrado. VALE é por quanto tempo ainda dá pra voltar. */
+const VALE = 4 * 3600e3, CHAVE = 'np:host:';
+const cofre = {
+  poe(cod, bk) { try { localStorage.setItem(CHAVE + cod, JSON.stringify(bk)); } catch {} },
+  tira(cod) { try { localStorage.removeItem(CHAVE + cod); } catch {} },
+  pega(cod) { try { const g = JSON.parse(localStorage.getItem(CHAVE + cod)); return g?.S && Date.now() - g.em < VALE ? g : null; } catch { return null; } },
+  limpa() { try { for (const k of Object.keys(localStorage)) if (k.startsWith(CHAVE) && !this.pega(k.slice(CHAVE.length))) localStorage.removeItem(k); } catch {} }
+};
 
 class Sala {
-  /* eu: {id, name, av}; rede: null no treino solo */
-  constructor({ codigo, eu, rede, plateia, aba }) {
-    Object.assign(this, { codigo, eu, rede, plateia });
+  /* eu: {id, name, av}; rede: null no treino solo; guarda: dá pra voltar se a página sumir */
+  constructor({ codigo, eu, rede, plateia, aba, guarda = true }) {
+    Object.assign(this, { codigo, eu, rede, plateia, guarda });
     /* identifica a aba: recarregar mantém, abrir outra aba muda (aí ela vira outro jogador) */
     this.cid = aba || Math.random().toString(36).slice(2, 9);
     this.motor = null; this.v = null; this.vistos = {}; this.bk = null;
     this.hb = Date.now(); this.epoca = 0; this.ultimoTick = Date.now();
+    /* no treino não tem ninguém esperando: o relógio do jogo para enquanto a pessoa está em outra aba */
+    this.parado = 0; this.agora = () => Date.now() - this.parado;
     this.aoVer = this.aoReagir = this.aoStatus = this.aoSair = () => {};
     if (rede) {
       rede.aoReceber = (c, d) => { try { this.recebe(c, d); } catch (e) { console.error(e); } };
@@ -23,13 +35,15 @@ class Sala {
   get anfitriao() { return !!this.motor; }
 
   cria(lang) {
-    const m = NP.Motor.novo(this.codigo, this.eu.id, undefined, lang);
+    const m = NP.Motor.novo(this.codigo, this.eu.id, this.agora, lang);
     this.assume(m);
     m.act(this.eu.id, { a: 'join', name: this.eu.name, av: this.eu.av });
   }
   /* recarregou a página sendo anfitrião: escuta um pouco antes de retomar, vai que alguém assumiu */
   retoma(guardado) {
-    this.epoca = guardado.S.e; this.bk = guardado; this.retomaEm = Date.now() + FOLGA;
+    this.epoca = guardado.S.e; this.bk = guardado;
+    if (!this.rede) { this.herda(); return this.tick(); }
+    this.retomaEm = Date.now() + FOLGA; this.desiste = Date.now() + SEM_REDE;
     this.entra();
   }
   entra() { this.pedeEntrada(); }
@@ -54,13 +68,13 @@ class Sala {
     if (S.turn?.goAt) S.turn.goAt = Date.now() + 1500;
     if (S.turn?.buzz) S.turn.buzz.until = Date.now() + 8000;
     S.e = Math.max(S.e, this.epoca) + 1;
-    this.assume(new NP.Motor(S));
+    this.assume(new NP.Motor(S, this.agora));
     this.motor.act(this.eu.id, { a: 'join', name: this.eu.name, av: this.eu.av });
   }
   abdica() {
     this.motor = this.robos = null; this.v = null; this.epoca = 0; this.hb = Date.now();
     this.rede.larga('h');
-    try { sessionStorage.removeItem('np:host:' + this.codigo); } catch {}
+    if (this.guarda) cofre.tira(this.codigo);
     this.pedeEntrada();
   }
 
@@ -138,25 +152,30 @@ class Sala {
     S.dep = vice?.id || null;
     if (this.rede) {
       for (const p of S.players) if (!p.bot && p.on && p.id !== this.eu.id) this.envia(p.id);
-      const bk = { S, em: Date.now() };
-      if (vice) this.rede.manda('p.' + vice.id, { t: 'bk', bk });
-      try { sessionStorage.setItem('np:host:' + this.codigo, JSON.stringify(bk)); } catch {}
+      if (vice) this.rede.manda('p.' + vice.id, { t: 'bk', bk: { S, em: Date.now() } });
     }
+    this.salva();
     this.v = JSON.parse(JSON.stringify(this.motor.visao(this.eu.id)));
     this.aoVer(this.v);
   }
 
+  /* também é chamada quando a aba some, pra guardar o tempo exato do turno; vale o último tique, porque aba escondida no treino está parada */
+  salva() { if (this.motor && this.guarda) cofre.poe(this.codigo, { S: this.motor.S, em: this.ultimoTick - this.parado }); }
+
   tick() {
+    if (!this.rede && globalThis.document?.hidden) return;
     const t = Date.now(), salto = t - this.ultimoTick;
     this.ultimoTick = t;
+    if (!this.rede && salto > 1000) { this.parado += salto; this.sujo = true; }
     if (this.motor) {
       /* o aparelho dormiu: devolve o tempo perdido e escuta se alguém assumiu a sala */
-      if (salto > 4000) {
+      if (this.rede && salto > 4000) {
         const T = this.motor.S.turn;
         if (T) for (const k of ['endsAt', 'goAt']) if (T[k]) T[k] += salto;
         if (T?.buzz) T.buzz.until += salto;
         for (const v of Object.values(this.vistos)) v.at += salto;
-        if (this.rede) this.pausa = t + FOLGA;
+        this.pausa = t + FOLGA;
+        this.sujo = true; /* o relógio na tela também precisa saber do tempo devolvido */
         this.bate();
       }
       if (this.pausa) {
@@ -175,6 +194,8 @@ class Sala {
       return;
     }
     if (salto > 4000) this.hb = t;
+    /* a folga só conta com a rede de pé, senão a cópia velha atropela quem assumiu a sala */
+    if (this.retomaEm && !this.rede.vivo() && t < this.desiste) this.retomaEm = t + FOLGA;
     if (this.retomaEm && t > this.retomaEm && this.bk) { this.retomaEm = 0; return this.herda(); }
     if (!this.v) { if (t - this.pediu > 1500) this.pedeEntrada(); return; }
     if (t - (this.pingou || 0) > 2500) { this.pingou = t; this.rede.manda('h', { t: 'p', p: this.eu.id, c: this.cid, s: this.v.s }); }
@@ -193,11 +214,11 @@ class Sala {
         /* passa a chave da sala pro vice na hora, sem esperar ele notar a falta */
         if (vice) this.rede.manda('p.' + vice.id, { t: 'bk', ja: 1, bk: { S, em: Date.now() } });
       }
-      try { sessionStorage.removeItem('np:host:' + this.codigo); } catch {}
+      if (this.guarda) cofre.tira(this.codigo);
     } else if (this.v) this.rede.manda('h', { t: 'a', p: this.eu.id, c: this.cid, a: { a: 'leave' } });
     this.rede?.fecha();
   }
 }
 
-NP.Sala = Sala;
+Object.assign(NP, { Sala, cofre, VALE });
 })();

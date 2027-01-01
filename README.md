@@ -55,6 +55,7 @@ node testes/cartas.test.js           # confere os baralhos (nenhuma dica de rob�
 node --test testes/motor.test.js     # regras do jogo e robôs
 node --test testes/narrador.test.js  # frases do narrador
 node --test testes/lingua.test.js    # tradução completa e língua no convite
+node --test testes/sala.test.js      # cair, voltar e passar a sala adiante
 ```
 
 ## Como funciona
@@ -75,6 +76,8 @@ node --test testes/lingua.test.js    # tradução completa e língua no convite
 | `en/index.html` | porta de entrada do convite em inglês, pra prévia do link sair em inglês |
 
 Não existe servidor próprio. Um dos aparelhos da sala roda as regras e manda pra cada jogador só o que ele pode ver; quem adivinha não recebe a carta. Se esse aparelho cair, outro assume em alguns segundos com o placar e o tempo preservados.
+
+Trocar de aba ou de aplicativo não perde o jogo. Se o navegador jogar a página fora, ela volta sozinha pra mesma sala, no mesmo lugar, por até 4 horas; quem abre o jogo do zero ganha um botão pra voltar. O treino com robôs também é salvo, e fica parado enquanto você está em outra aba.
 
 As mensagens passam por servidores MQTT públicos e gratuitos (EMQX, HiveMQ, shiftr.io e Mosquitto), todos ao mesmo tempo, então a sala continua se um deles cair. O conteúdo vai criptografado com uma chave tirada do código da sala: quem tem o código entra, quem não tem não lê. Como são serviços públicos, não há garantia de disponibilidade. Pra usar um broker seu, troque a lista `BROKERS` em `js/rede.js`.
 
